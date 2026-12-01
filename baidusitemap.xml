@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>http://raylei.space/2026/12/02/44-AI_agent_blog_workflow/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
     <loc>http://raylei.space/2024/08/04/42-DevOps_MLOps_Data_Ops_intro/</loc>
     <lastmod>2024-09-10</lastmod>
   </url>
@@ -59,6 +63,10 @@
   <url>
     <loc>http://raylei.space/2023/07/04/30-Japanese_Chapter_16/</loc>
     <lastmod>2023-08-14</lastmod>
+  </url>
+  <url>
+    <loc>http://raylei.space/2022/02/19/3-excel-tool-develop-1/</loc>
+    <lastmod>2023-08-06</lastmod>
   </url>
   <url>
     <loc>http://raylei.space/2022/11/23/26-Japanese_Chapter_15/</loc>
@@ -159,10 +167,6 @@
   <url>
     <loc>http://raylei.space/2022/02/12/2-typora_picgo_config/</loc>
     <lastmod>2022-03-10</lastmod>
-  </url>
-  <url>
-    <loc>http://raylei.space/2022/02/19/3-excel-tool-develop-1/</loc>
-    <lastmod>2022-03-09</lastmod>
   </url>
   <url>
     <loc>http://raylei.space/2022/02/23/5-What_is_object_oriented_programming/</loc>

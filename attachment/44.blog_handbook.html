@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog Handbook · raylei.space</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --ink: #1f2430; --muted: #6b7280; --line: #e5e7eb;
+    --you: #2563eb; --you-bg: #e8f0ff; --agent: #7c3aed; --agent-bg: #f1eaff;
+    --ok: #059669; --ok-bg: #e7f8f1; --warn: #b45309; --warn-bg: #fff6e5; --code: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15.5px/1.65 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px 80px; }
+  header.hero { background: linear-gradient(135deg, #1e3a8a, #6d28d9 60%, #a21caf); color: #fff; padding: 46px 0 70px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: .3px; }
+  header.hero p { margin: 0; opacity: .9; font-size: 17px; }
+  nav.toc { margin: -45px auto 26px; background: var(--card); border-radius: 14px; box-shadow: 0 10px 30px rgba(30,41,59,.12); padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  nav.toc a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+  nav.toc a:hover { color: var(--agent); }
+  h2 { font-size: 23px; margin: 45px 0 14px; display: flex; align-items: center; gap: 10px; }
+  h2 .num { background: var(--ink); color: #fff; border-radius: 8px; font-size: 14px; padding: 2px 9px; }
+  h3 { margin: 22px 0 8px; font-size: 17px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 12px 0; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  code, kbd { font-family: "Cascadia Code", Consolas, monospace; font-size: 13.5px; }
+  code { background: #eef1f6; padding: 1px 6px; border-radius: 5px; }
+  kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; }
+  pre { background: var(--code); color: #e2e8f0; padding: 14px 16px; border-radius: 10px; overflow-x: auto; margin: 10px 0; position: relative; }
+  pre code { background: none; padding: 0; color: inherit; }
+  pre .c { color: #94a3b8; }
+  .copy { position: absolute; top: 8px; right: 8px; background: #334155; color: #e2e8f0; border: 0; border-radius: 6px; font-size: 12px; padding: 3px 8px; cursor: pointer; }
+  .copy:hover { background: #475569; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; vertical-align: middle; }
+  .you { background: var(--you-bg); color: var(--you); }
+  .agent { background: var(--agent-bg); color: var(--agent); }
+  .both { background: var(--ok-bg); color: var(--ok); }
+
+  .flow { display: grid; grid-template-columns: repeat(6, 1fr); margin: 18px 0 6px; }
+  .step { text-align: center; position: relative; padding: 0 6px; }
+  .step .dot { width: 54px; height: 54px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #fff; position: relative; z-index: 1; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+  .step:not(:last-child)::after { content: ""; position: absolute; top: 27px; left: 60%; width: 80%; height: 3px; background: repeating-linear-gradient(90deg, #cbd5e1 0 8px, transparent 8px 14px); }
+  .step b { display: block; font-size: 14.5px; }
+  .step small { color: var(--muted); font-size: 12.5px; display: block; line-height: 1.35; margin-top: 3px; }
+  @media (max-width: 760px) { .flow { grid-template-columns: repeat(3, 1fr); row-gap: 22px; } .step::after { display: none; } }
+
+  .stepcard { display: grid; grid-template-columns: 46px 1fr; gap: 14px; }
+  .stepcard .badge { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 19px; }
+  .say { border-left: 4px solid var(--agent); background: var(--agent-bg); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 8px 0; font-size: 14.5px; }
+  .say::before { content: "💬 Say to the agent: "; font-weight: 700; color: var(--agent); }
+  .orrun { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  ul.check { list-style: none; padding-left: 0; margin: 6px 0; }
+  ul.check li { padding-left: 26px; position: relative; margin: 3px 0; }
+  ul.check li::before { content: "☐"; position: absolute; left: 2px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .note { border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 14.5px; }
+  .note.ok { background: var(--ok-bg); border: 1px solid #a7f3d0; }
+  .note.warn { background: var(--warn-bg); border: 1px solid #fcd34d; }
+  .banner { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .banner img { width: 100%; height: 90px; object-fit: cover; display: block; }
+  .banner div { padding: 6px 10px; font-size: 13.5px; }
+  .cover-demo { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: center; }
+  .cover-demo img { width: 100%; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  @media (max-width: 760px) { .cover-demo { grid-template-columns: 1fr; } }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 50px; }
+  @media print { header.hero { padding: 20px 0 30px; } nav.toc, .copy { display: none; } .card, details { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>📘 Blog Handbook</h1>
+    <p>How to publish a new post on <b>raylei.space</b>. You write, the agent handles the chores.</p>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <a href="#flow">1 · The flow</a>
+  <a href="#steps">2 · Step-by-step</a>
+  <a href="#vscode">3 · Writing in VS Code</a>
+  <a href="#rules">4 · Conventions</a>
+  <a href="#commands">5 · Commands</a>
+  <a href="#accounts">6 · Accounts &amp; tokens</a>
+  <a href="#trouble">7 · Troubleshooting</a>
+</nav>
+
+<h2 id="flow"><span class="num">1</span> The flow at a glance</h2>
+<div class="card">
+  <div class="flow">
+    <div class="step"><div class="dot" style="background:#2563eb">💡</div><b>Plan</b><small>topic, category, slug</small></div>
+    <div class="step"><div class="dot" style="background:#7c3aed">🧱</div><b>Scaffold</b><small>file + cover generated</small></div>
+    <div class="step"><div class="dot" style="background:#2563eb">✍️</div><b>Write</b><small>VS Code, paste screenshots</small></div>
+    <div class="step"><div class="dot" style="background:#7c3aed">🖼️</div><b>Images</b><small>upload &amp; swap links</small></div>
+    <div class="step"><div class="dot" style="background:#059669">🔍</div><b>Check &amp; preview</b><small>rules + localhost</small></div>
+    <div class="step"><div class="dot" style="background:#059669">🚀</div><b>Publish</b><small>deploy + back up source</small></div>
+  </div>
+  <p style="text-align:center;margin:14px 0 0">
+    <span class="tag you">YOU</span> creative work &nbsp;·&nbsp;
+    <span class="tag agent">AGENT</span> tedious work &nbsp;·&nbsp;
+    <span class="tag both">TOGETHER</span> agent runs it, you approve
+  </p>
+</div>
+
+<h2 id="steps"><span class="num">2</span> Step-by-step checklist</h2>
+
+<div class="card stepcard">
+  <div class="badge" style="background:#2563eb">1</div>
+  <div>
+    <h3 style="margin-top:0">Plan the post <span class="tag you">YOU</span></h3>
+    <p>Decide three things: the <b>title</b> (Chinese is fine), the <b>category</b> (see <a href="#rules">§4</a>), and a short <b>English slug</b> for the filename. Optionally add tags and whether it's 日常学习 or 工作学习.</p>
+  </div>
+</div>
+
+<div class="card stepcard">
+  <div class="badge" style="background:#7c3aed">2</div>
+  <div>
+    <h3 style="margin-top:0">Scaffold post + cover <span class="tag agent">AGENT</span></h3>
+    <div class="say">New post: title "Docker入门笔记", category 编程算法, slug Docker_basics, tags Docker, Linux, 工作学习.</div>
+    <p>The agent creates <code>source/_posts/45-Docker_basics.md</code> with the right front-matter, the 序言 / 正文 / 最后 skeleton and the <code>[第45篇]</code> footer. It also renders the cover and <b>shows it to you</b>. Ask for a different line break if you like (e.g. "split the cover as Docker | 入门笔记"), then approve and it gets uploaded.</p>
+    <p class="orrun">Or run it yourself: <code>npm run blog -- new --title "Docker入门笔记" --category 编程算法 --slug Docker_basics --tags Docker,Linux --kind 工作学习</code></p>
+  </div>
+</div>
+
+<div class="card stepcard">
+  <div class="badge" style="background:#2563eb">3</div>
+  <div>
+    <h3 style="margin-top:0">Write <span class="tag you">YOU</span> <span class="tag agent">+ agent on request</span></h3>
+    <p>Open the file in VS Code and write. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>V</kbd> for a live preview on the side. <b>Paste screenshots with <kbd>Ctrl</kbd>+<kbd>V</kbd></b>; they show up in the preview straight away.</p>
+    <p>Ask for help whenever you want. The agent keeps your voice:</p>
+    <div class="say">Polish the 序言 of #45: fix typos and flow, but keep my wording.</div>
+    <div class="say">Write the description for #45 from the content.</div>
+    <div class="say">Turn this list of commands into a table.</div>
+  </div>
+</div>
+
+<div class="card stepcard">
+  <div class="badge" style="background:#7c3aed">4</div>
+  <div>
+    <h3 style="margin-top:0">Upload images <span class="tag agent">AGENT</span></h3>
+    <div class="say">Upload the images for #45.</div>
+    <p>Every pasted image is pushed to the <code>Pics</code> repo as <code>post_img/image-&lt;timestamp&gt;.png</code>, and its link in the post is replaced with the CDN URL.</p>
+    <p class="orrun">Or run it yourself: <code>npm run blog -- images 45</code></p>
+  </div>
+</div>
+
+<div class="card stepcard">
+  <div class="badge" style="background:#059669">5</div>
+  <div>
+    <h3 style="margin-top:0">Check &amp; preview <span class="tag both">TOGETHER</span></h3>
+    <div class="say">Check #45 and start a preview.</div>
+    <ul class="check">
+      <li><code>npm run blog -- check 45 --online</code> → must say <b>0 error(s)</b></li>
+      <li><code>npx hexo clean; npx hexo s</code> → open <a href="http://localhost:4000">http://localhost:4000</a> and read it once</li>
+      <li>Cover, banner, images and code blocks look right? Description reads well?</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card stepcard">
+  <div class="badge" style="background:#059669">6</div>
+  <div>
+    <h3 style="margin-top:0">Publish <span class="tag both">TOGETHER</span></h3>
+    <div class="say">Publish #45.</div>
+    <p>The agent never publishes without this go-ahead. It runs:</p>
+<pre><button class="copy">copy</button><code>npx hexo clean; npx hexo g; npx hexo d        <span class="c"># site → main branch (live in ~1 min)</span>
+git add -A; git commit -m "Add post 45"; git push origin hexo   <span class="c"># back up sources</span></code></pre>
+  </div>
+</div>
+
+<h2 id="vscode"><span class="num">3</span> Writing in VS Code</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3 style="margin-top:0">Shortcuts you'll use</h3>
+    <table>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd> <kbd>V</kbd></td><td>Preview side-by-side</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></td><td>Preview in a tab</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste screenshot (saved locally, uploaded in step 4)</td></tr>
+      <tr><td>drag + <kbd>Shift</kbd></td><td>Drop an image file into the post</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd></td><td>PicGo: upload clipboard image <i>immediately</i> (needs token, §6)</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td>Jump to a heading</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd></td><td>Open Copilot chat (talk to the agent)</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Two ways to add images</h3>
+    <p><b>A. Paste now, upload later</b> (default, no token needed)<br>
+    <kbd>Ctrl</kbd>+<kbd>V</kbd> → saved to <code>tools/paste/45-…/</code> → step 4 uploads them all in one go.</p>
+    <p><b>B. Upload immediately</b> (PicGo)<br>
+    <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> → uploaded and the CDN link is inserted, just like Typora used to do.</p>
+    <div class="note ok">Tip: select some text before pressing <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> and PicGo uses it as the image file name.</div>
+  </div>
+</div>
+
+<h2 id="rules"><span class="num">4</span> Conventions cheat-sheet</h2>
+<div class="card">
+  <h3 style="margin-top:0">Front-matter (the agent fills this in for you)</h3>
+<pre><button class="copy">copy</button><code>---
+title: "[编程算法] Docker入门笔记"
+date: 2026-12-02 21:30:00
+tags: [工作学习, Docker, Linux]
+categories: 编程算法
+description: "[第45篇] 本章为……的学习笔记。"
+top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/blog_img/algorithm.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basics.jpg
+---</code></pre>
+  <table>
+    <tr><th>Rule</th><th>Example</th></tr>
+    <tr><td>Filename = number + English slug</td><td><code>45-Docker_basics.md</code></td></tr>
+    <tr><td>Title starts with the category in brackets</td><td><code>[编程算法] …</code></td></tr>
+    <tr><td>First tag is 日常学习 or 工作学习</td><td><code>[工作学习, Docker]</code></td></tr>
+    <tr><td>Description starts with the post number</td><td><code>[第45篇] …</code></td></tr>
+    <tr><td>Body: 序言/前言 → 正文 → 最后 → references</td><td><code>[1]: https://… "标题"</code></td></tr>
+    <tr><td>Last line is the post number</td><td><code>[第45篇]</code></td></tr>
+    <tr><td>New images use <code>@main</code></td><td>old posts keep <code>@latest</code>, don't touch</td></tr>
+  </table>
+</div>
+
+<h3>Categories → banner (top_img) → cover background</h3>
+<div class="grid g4">
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/blog.jpg" alt=""><div><b>博客维护</b> · blog</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/office.jpg" alt=""><div><b>MS Office</b> · office</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg" alt=""><div><b>编程算法</b> · algorithm</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/english.jpg" alt=""><div><b>英语学习</b> · english</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/data.jpg" alt=""><div><b>数据分析</b> · data</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/japanese.jpg" alt=""><div><b>日语学习</b> · japanese</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg" alt=""><div><b>金融分析</b> · CFA</div></div>
+  <div class="banner"><img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/security.jpg" alt=""><div><b>信息安全</b> · security</div></div>
+</div>
+
+<h3>Cover style</h3>
+<div class="card cover-demo">
+  <img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blog_workflow.jpg" alt="cover example">
+  <div>
+    <p style="margin-top:0">The category banner, blurred, with the title in white rounded font (<i>Resource Han Rounded</i>) centred on top. 1500×1000 JPG, about 100 KB.</p>
+    <ul>
+      <li>The title is split into 1–3 balanced lines automatically.</li>
+      <li>To choose the breaks yourself, use <code>|</code>: <code>--text "LinuxOS|复习笔记"</code></li>
+      <li>To redo a cover: <code>npm run blog -- cover 45 --text "…" --upload --force</code></li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="commands"><span class="num">5</span> Command reference</h2>
+<div class="card">
+  <p style="margin-top:0">Run these in the VS Code terminal (<kbd>Ctrl</kbd>+<kbd>`</kbd>) from the blog folder. Normally the agent runs them for you.</p>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>npm run blog -- next</code></td><td>Next free post number</td></tr>
+    <tr><td><code>npm run blog -- new --title … --category … --slug …</code></td><td>Create post + cover (<code>--upload</code> to upload the cover too)</td></tr>
+    <tr><td><code>npm run blog -- cover 45 [--text "a|b"] [--upload] [--force]</code></td><td>(Re)generate a cover → <code>tools/out/</code></td></tr>
+    <tr><td><code>npm run blog -- images 45 [--dry-run]</code></td><td>Upload pasted images, rewrite links</td></tr>
+    <tr><td><code>npm run blog -- upload &lt;file&gt; --dir post_img</code></td><td>Upload any single file to Pics</td></tr>
+    <tr><td><code>npm run blog -- check 45 --online</code></td><td>Check conventions + that every image loads (<code>all</code> = every post)</td></tr>
+    <tr><td><code>npx hexo s</code></td><td>Local preview at localhost:4000</td></tr>
+    <tr><td><code>npx hexo clean; npx hexo g; npx hexo d</code></td><td>Build and publish the site</td></tr>
+  </table>
+</div>
+
+<h2 id="accounts"><span class="num">6</span> Accounts &amp; tokens</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3 style="margin-top:0">🔐 Git sign-in <span class="tag both">SET UP ✓</span></h3>
+    <p>Publishing, source backups and image uploads (steps 2, 4 and 6) all use <b>Git Credential Manager</b>. You sign in once in the browser and Windows stores it securely. <b>No token to copy and nothing expires yearly.</b></p>
+    <p>If GitHub ever asks again, a sign-in window simply pops up. Choose <i>Sign in with your browser</i>.</p>
+    <p class="orrun">Setup: Git 2.56 at <code>F:\Git</code> · images clone at <code>G:\Personal Blogs\Pics</code></p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">🔑 PicGo token <span class="tag you">YOU · optional</span></h3>
+    <p>Needed only for <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> instant uploads.</p>
+    <ol>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a></li>
+      <li><b>Name</b>: <code>PicGo – Pics</code>, <b>Expiration</b>: 1 year</li>
+      <li><b>Repository access</b> → <i>Only select repositories</i> → <code>0Rayhlei0/Pics</code></li>
+      <li><b>Permissions</b> → Repository → <b>Contents: Read and write</b></li>
+      <li>Generate, copy the token (<code>github_pat_…</code>)</li>
+      <li>Open <code>%USERPROFILE%\.picgo\config.json</code> and paste it as the value of <code>"token"</code>, then save</li>
+    </ol>
+    <div class="note warn">Never paste a token into chat or commit it. When it expires, PicGo uploads fail with 401. Repeat these steps (GitHub e-mails you a week before).</div>
+  </div>
+</div>
+
+<h2 id="trouble"><span class="num">7</span> Troubleshooting</h2>
+<details><summary>An image shows as broken / returns 403</summary>
+  <p>The link probably uses <code>@latest</code>. That alias only points to the last <i>release</i> of Pics (v1.0.35), so newer files aren't there. Change <code>@latest</code> to <code>@main</code> in that link. <code>check 45 --online</code> catches this.</p>
+</details>
+<details><summary>I replaced an image but the site still shows the old one</summary>
+  <p>jsDelivr caches <code>@main</code> for up to 12 h. Re-upload with <code>--force</code> (the tool purges the cache automatically), or open <code>https://purge.jsdelivr.net/gh/0Rayhlei0/Pics@main/&lt;path&gt;</code> in a browser.</p>
+</details>
+<details><summary><code>check</code> says "body has local image paths"</summary>
+  <p>You pasted images that haven't been uploaded yet. Run step 4 (<code>npm run blog -- images 45</code>).</p>
+</details>
+<details><summary>Push / deploy fails with "Authentication failed"</summary>
+  <p>Run <code>git push</code> once in the terminal. The browser sign-in window will appear. If it keeps failing, open <i>Windows Credential Manager → Windows Credentials</i>, remove <code>git:https://github.com</code>, then try again.</p>
+</details>
+<details><summary>PicGo (Ctrl+Alt+U) says 401 / Bad credentials</summary>
+  <p>The token expired or was mistyped. Redo §6 "PicGo token". Uploads through <code>npm run blog -- images</code> keep working without it.</p>
+</details>
+<details><summary>The cover text breaks in an ugly place</summary>
+  <p><code>npm run blog -- cover 45 --text "第一行|第二行"</code>. Check <code>tools/out/45-….jpg</code>, then add <code>--upload --force</code>.</p>
+</details>
+<details><summary>Adding a new category</summary>
+  <p>Ask the agent. A banner needs to be added to <code>Pics/blog_img/</code>, plus mappings in <code>_config.butterfly.yml</code> (<code>category_per_img</code>) and <code>tools/blog.js</code> (<code>CATEGORIES</code>).</p>
+</details>
+
+<footer>handbook/blog-handbook.html · keep this open in a browser tab · ask the agent to update it whenever the workflow changes</footer>
+</div>
+
+<script>
+  document.querySelectorAll('pre .copy').forEach((b) => b.addEventListener('click', () => {
+    navigator.clipboard.writeText(b.nextElementSibling.innerText);
+    b.textContent = 'copied ✓'; setTimeout(() => (b.textContent = 'copy'), 1400);
+  }));
+</script>
+</body>
+</html>
