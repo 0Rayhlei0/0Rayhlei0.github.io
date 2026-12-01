@@ -1,0 +1,273 @@
+---
+title: "[博客维护] 和AI Agent一起重构博客工作流"
+date: 2026-12-02 01:20:40
+tags: [日常学习, Hexo, GitHub, AI Agent]
+categories: 博客维护
+description: "[第44篇] 本篇记录了我把博客的琐碎维护工作交给AI Agent的过程，以及搭建这套新工作流时用到的技术知识。"
+top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/blog_img/blog.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blog_workflow.jpg
+---
+
+# 序言
+
+距离上一篇正式发布的博文已经过去了两年多，中间其实一直有在写（比如那篇还没写完的LinuxOS复习笔记），但每次想发一篇新文章，真正让我犹豫的往往不是内容本身，而是内容之外的那一堆`琐事`：复制上一篇的front-matter然后逐个改字段、打开图片编辑器给封面加模糊和标题、在Typora里拖图片上传、检查链接有没有挂……最离谱的是我在整理第43篇的时候才发现，它的`description`和`cover`都还是从第42篇复制过来没改的。
+
+既然现在AI Agent已经这么能干了，我就干脆把这些重复劳动交给了它（我用的是VS Code里的`GitHub Copilot`），我自己只负责写内容和学东西。这篇文章就记录一下这次重构博客工作流的过程，以及搭建过程中用到的一些技术知识，顺便也作为新流程跑通的第一篇文章。
+
+> 说明：这篇文章本身也是在新流程下完成的，正文由Agent根据我们整个搭建过程的对话起草，封面、图片上传、检查和部署也都是它一手包办的，可以算是对这套流程的一次完整验收。
+
+# 正文
+
+## 1. 新工作流概览
+
+先放结论，整个发布流程被拆成了6步，按`我`、`Agent`、`一起`三种角色分工：
+
+![新工作流概览](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20261202012704051.png)
+
+| 步骤 | 谁来做 | 做什么 |
+| --- | --- | --- |
+| 1. 构思 | 我 | 定标题、分类和英文slug |
+| 2. 搭骨架 | Agent | 按规范生成md文件、front-matter、章节骨架和封面图 |
+| 3. 写作 | 我（Agent可帮忙润色） | 在VS Code中写作，截图直接`Ctrl+V`粘贴 |
+| 4. 传图 | Agent | 把粘贴的本地图片上传到图床并替换成CDN链接 |
+| 5. 检查预览 | 一起 | 规范检查 + 图片链接在线检查 + 本地预览 |
+| 6. 发布 | 一起 | 我说"发布"之后才会`hexo d`并备份源文件 |
+
+每一步我只需要在Copilot的对话框里说一句话，比如"新建一篇文章，标题是xxx，分类是编程算法"，或者"把第45篇的图片传上去"，剩下的事情都由它调用工具完成。为了防止自己以后忘记怎么用，我还让它做了一份图文并茂的[使用手册][1]，平时开着放在浏览器的一个标签页里就行：
+
+![手册中的分步说明](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20261202012704166.png)
+
+下面就按搭建的顺序记录一下各个部分背后的技术细节。
+
+## 2. 把博客规范"代码化"
+
+### 2.1 梳理已有的写作规范
+
+我的博客从第1篇开始其实一直有一套不成文的规范，只是一直存在我自己脑子里。Agent做的第一件事就是通读了全部43篇文章，把这些规范总结了出来：
+
+- 文件名为`序号-英文slug.md`，例如`27-Blogging_on_multiple_devices.md`。
+- 标题以`[分类]`开头，`tags`里一定包含`日常学习`或`工作学习`。
+- `description`以`[第N篇]`开头，正文最后一行也是`[第N篇]`。
+- 正文结构是`序言/前言 → 正文 → 最后 → 参考链接`。
+- `top_img`按分类对应`_config.butterfly.yml`里`category_per_img`设置的横幅图，`cover`则是`Pics`仓库中`cover_img/`下与文件名同名的jpg。
+
+### 2.2 给Agent写一份"工作手册"
+
+规范总结出来之后，需要让Agent每次对话都能记住它们。VS Code中的Copilot支持在仓库里放一个`.github/copilot-instructions.md`文件（见[官方文档][4]），这个文件的内容会在每次对话时自动加入上下文，相当于是写给Agent的员工手册。里面写的就是上面这些规范、工具的用法和几条"红线"，比如：
+
+```markdown
+## Guardrails
+- Ask before: deploying, committing/pushing, overwriting an uploaded image (`--force`), editing older published posts.
+```
+
+这样即使换了一个新的对话，Agent也知道没有我的同意不能擅自发布或者改动旧文章。
+
+### 2.3 规范检查工具
+
+光有文档还不够，所以又写了一个命令行工具`tools/blog.js`，其中的`check`命令会逐篇检查上面的规范，加上`--online`参数还会实际请求文章里的每一个图片链接，确认它们都能正常访问：
+
+```bash
+npm run blog -- check all
+npm run blog -- check 44 --online
+```
+
+第一次对全部文章跑检查的时候还发现了不少历史问题，比如第43篇复制过来的`description`和`cover`、几篇文章缺少结尾的`[第N篇]`。还有一个有意思的发现是早期几篇文章用的是单数的`category:`和`tag:`，一开始被检查工具当成了错误，查了一下才知道Hexo本身就同时支持单复数两种写法，所以最后改成了兼容处理。
+
+## 3. 自动生成封面图
+
+### 3.1 分析原来的封面
+
+之前每篇文章的封面都是我在图片编辑器里手工做的：把对应分类的横幅图模糊一下，然后在中间加上白色的圆体标题。Agent下载了几张旧封面做对比分析之后，把这个"配方"拆成了几个参数：
+
+- 尺寸`3:2`，背景是分类横幅图按`cover`方式裁剪后做高斯模糊。
+- 白色居中标题，字体为圆体，带一点点阴影保证在浅色背景上也能看清。
+- 标题长的时候自动拆成2~3行。
+
+我自己已经忘了当时用的是什么字体，最后选择了开源的[Resource Han Rounded][5]，这是基于思源黑体修改的圆体字体，使用SIL OFL协议，可以免费商用。
+
+### 3.2 用Node.js画封面
+
+博客本身是Node.js环境，所以封面生成也直接用Node来做。画图库选的是[@napi-rs/canvas][6]，它底层是Google的`Skia`引擎，并且提供了预编译好的二进制包，不需要像老牌的`node-canvas`那样在Windows上折腾`node-gyp`和各种编译环境，而且支持浏览器Canvas里的`ctx.filter`，模糊效果一行就能搞定。核心代码大概是这样：
+
+```javascript
+// 以cover方式裁剪：按较大的缩放比例铺满画布，再多放大2%避免模糊后边缘发黑
+const scale = Math.max(W / img.width, H / img.height) * 1.02;
+const dw = img.width * scale;
+const dh = img.height * scale;
+ctx.filter = 'blur(7px)';
+ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+ctx.filter = 'none';
+
+// 白色居中标题 + 柔和阴影
+ctx.font = `${fontSize}px CoverRounded`;
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillStyle = '#ffffff';
+ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+ctx.shadowBlur = 14;
+lines.forEach((line, i) => ctx.fillText(line, W / 2, startY + i * lineHeight));
+```
+
+这里多放大的那`2%`是个小细节：高斯模糊在图片边缘取样时会混入画布外的透明像素，导致四周出现一圈暗边，稍微放大一点让边缘超出画布就可以避免。
+
+标题的自动换行也花了点心思。中文字符和英文字母宽度不一样，所以在计算长度时把一个汉字算作1个单位、英文字母和数字算作0.58个单位，超过约11个单位就按总长度平均拆成2~3行，并且保证英文单词、书名号和括号里的内容不会被拆开。如果对自动拆分不满意，也可以用`|`手动指定换行位置。
+
+### 3.3 效果对比
+
+为了验证效果，让Agent用工具重新生成了几篇旧文章的封面，然后和我当年手工做的原版放在一起对比，经过几轮调整模糊程度和字重之后，基本已经看不出区别了：
+
+![左边是原版，右边是工具生成的版本](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20261202012707142.png)
+
+而且原来的封面直接用的是横幅原图的`6000×4000`分辨率，单张就有1MB多，作为首页的缩略图其实完全没必要。现在统一输出`1500×1000`、质量88的jpg，每张只有100KB左右，首页的加载速度也能快一些。现在每次新建文章，封面都会跟着自动生成：
+
+```bash
+npm run blog -- new --title "和AI Agent一起重构博客工作流" --category 博客维护 --slug AI_agent_blog_workflow --tags "Hexo,GitHub,AI Agent"
+```
+
+## 4. 图床：再次踩坑jsDelivr
+
+### 4.1 @latest的真正含义
+
+在[第9篇][2]中我曾经研究过`jsDelivr`的缓存问题，当时的解决方案是把所有链接都改成`@latest`，然后在修改图片时换一个文件名。这次在处理第43篇的时候却发现，2025年上传的几张图片用`@latest`访问全部返回`403`。
+
+翻了一下jsDelivr的[官方文档][7]才弄明白，`@latest`其实只能解析到仓库最新的一个符合语义化版本规范的`release`（tag），而不是分支上的最新提交：
+
+> Omit the version completely or use "latest" to load the latest one (only works with valid semver versions)
+
+而我的`Pics`仓库最后一次发布release是2024年9月的`v1.0.35`，之后用PicGo上传的图片虽然都已经在`main`分支里了，但它们并不存在于任何一个release中，所以自然也就访问不到。当年之所以一直没出问题，是因为我那时候还有定期发布release的习惯。
+
+### 4.2 改用@main
+
+解决方法也很简单，新上传的图片统一改用分支名`@main`来引用：
+
+```
+https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/xxx.png
+```
+
+文档里对不同引用方式的缓存时间写得很清楚：
+
+- 分支（`@main`）：缓存12小时。
+- 版本别名（包括`@latest`）：缓存7天。
+
+所以用`@main`的话上传完马上就能访问，修改同名文件最多也就等12个小时。另外当年第9篇里提到"已经用不了"的`purge`功能现在也正式恢复了，只需要把链接中的`cdn.jsdelivr.net`换成`purge.jsdelivr.net`请求一次就可以强制刷新缓存，工具在覆盖上传已有图片时会自动做这一步。旧文章里的`@latest`链接因为对应的图片都在旧的release里，所以全部保持不变。
+
+## 5. GitHub认证：从过期Token到浏览器登录
+
+### 5.1 问题
+
+第一次让工具上传图片就失败了，返回`HTTP 401`。检查之后发现几处认证全都"过期"了：
+
+- PicGo里配置的是一个经典的`Personal access token (classic)`，已经过期了。
+- 本地的`SSH key`也已经被GitHub拒绝了（大概是早就从账号里移除了），`git push`同样失败。
+- 电脑上的`git`居然还是2017年的`2.14.3`版本，来自Visual Studio自带的`Team Explorer`，而且在PATH中排在最前面。
+
+### 5.2 几种方案的对比
+
+现在GitHub推荐的认证方式和几年前已经有不少变化，这次了解到的几种方案如下：
+
+| 方案 | 说明 | 适合场景 |
+| --- | --- | --- |
+| Classic PAT | 老式Token，权限粒度粗，一个Token能访问账号下所有仓库 | 不推荐再用 |
+| Fine-grained PAT | 新式[Token][8]，可以限定只能访问某一个仓库的某几种权限，必须设置过期时间 | PicGo这类只能填Token的工具 |
+| Git Credential Manager | Git for Windows自带的[凭据管理器][9]，第一次push时弹出浏览器用OAuth登录，凭据存在Windows凭据管理器中 | 日常的`git push`和`hexo d` |
+| SSH key | 传统方式，需要自己生成和管理密钥 | 习惯命令行的用户 |
+
+### 5.3 最终方案
+
+最后我选择了以`Git Credential Manager`为主、`Fine-grained PAT`为辅的组合：
+
+1. 用`winget`把Git升级到最新的`2.56`版本，新版Git for Windows自带`Git Credential Manager`：
+
+```powershell
+winget install --id Git.Git -e --source winget
+```
+
+2. 把系统PATH里那两条Visual Studio自带的旧版git路径删掉，否则`hexo d`调用的依然会是旧版git。
+3. Windows凭据管理器里还残留着一条很早以前保存的`git:https://github.com`旧凭据，GitHub早就不支持用密码做git认证了，所以一直报`Password authentication is not supported`，删掉之后再push就会弹出浏览器登录窗口了。
+4. 把博客仓库的remote从SSH地址改成HTTPS地址，这样部署和源文件备份都走同一套浏览器登录。
+
+```bash
+git remote set-url origin https://github.com/0Rayhlei0/0Rayhlei0.github.io.git
+```
+
+这样一来，图片上传、网站部署和源文件备份全都不需要再手动管理Token了。至于PicGo插件，如果我想要像以前在Typora里一样"粘贴即上传"，就再单独申请一个只能访问`Pics`仓库、只有`Contents`读写权限的Fine-grained Token即可，就算泄露了影响范围也非常有限。
+
+### 5.4 一个小插曲
+
+为了让上传可以走git而不是API，需要把`Pics`仓库克隆到本地，结果第一次克隆到一半就失败了：
+
+```
+error: RPC failed; curl 92 HTTP/2 stream 5 reset by server (error 0x8 CANCEL)
+fatal: early EOF
+```
+
+这个仓库有将近200MB，大文件在`HTTP/2`下传输时连接被服务器重置了。解决方法是只克隆最新的一次提交（图床并不需要历史记录），并且强制使用`HTTP/1.1`：
+
+```bash
+git -c http.version=HTTP/1.1 clone --depth 1 https://github.com/0Rayhlei0/Pics.git
+```
+
+## 6. 在VS Code里写作
+
+之前一直用Typora写博客，主要就是因为它配合PicGo可以把图片拖进去就自动上传。但Typora里没办法让Agent帮我润色和修改文章，所以这次决定转到VS Code。好在VS Code现在自带的[Markdown功能][10]已经可以覆盖大部分需求了：
+
+- `Ctrl+K V`可以在侧边打开实时预览。
+- 直接`Ctrl+V`粘贴截图，VS Code会自动把图片保存到指定的文件夹并插入Markdown链接。
+
+保存位置可以在仓库的`.vscode/settings.json`里设置，我把文章里粘贴的图片统一放到了一个不会被提交的暂存文件夹中，每篇文章一个子文件夹：
+
+```json
+{
+  "markdown.copyFiles.destination": {
+    "/source/_posts/*.md": "/tools/paste/${documentBaseName}/"
+  },
+  "markdown.editor.filePaste.enabled": "always"
+}
+```
+
+写完之后执行下面的命令（或者直接和Agent说"上传第44篇的图片"），工具就会把这些本地图片按Typora时代的命名习惯（`image-年月日时分秒毫秒.png`）提交到`Pics`仓库，然后把文章里的本地路径全部替换成`@main`的CDN链接：
+
+```bash
+npm run blog -- images 44
+```
+
+这篇文章里的三张图就是这样传上去的。另外如果想要即时上传，也可以用`vs-picgo`插件的`Ctrl+Alt+U`，它和PicGo共用同一份配置文件。
+
+## 7. 检查与发布
+
+最后的发布流程和以前差不多，只是在前面加了一步检查：
+
+```bash
+npm run blog -- check 44 --online         # 规范检查 + 图片链接检查
+npx hexo clean; npx hexo g; npx hexo s    # 本地预览
+npx hexo d                                # 部署到GitHub Pages
+git add -A; git commit -m "post 44"; git push origin hexo   # 备份源文件
+```
+
+最后一步备份源文件就是[第27篇][3]里介绍的多设备同步方法，网站的源文件放在`hexo`分支，生成的静态网页放在`main`分支。
+
+还有一个顺手发现的小坑：这篇文章附带的手册是一个独立的HTML文件，放在`source/attachment`下面时会被Hexo当成页面套上主题模板再渲染一遍，所以需要在`_config.yml`里把附件文件夹设置为跳过渲染：
+
+```yaml
+skip_render:
+  - attachment/**
+```
+
+# 最后
+
+整个搭建过程下来，最大的感受是Agent非常适合处理这种"规则明确但很繁琐"的工作，而且在这个过程中我也顺便补上了不少知识，比如jsDelivr的`@latest`到底指向哪里、GitHub现在推荐的认证方式、VS Code的粘贴图片设置等等，这些都是以前遇到问题时随便找个能用的办法绕过去、没有真正弄明白的东西。
+
+当然，写作本身还是要自己来的，毕竟写博客的初衷就是记录自己学习的过程。现在终于可以把精力都放在内容上了，希望以后的更新频率能比过去两年高一点吧。
+
+[第44篇]
+
+[1]: /attachment/44.blog_handbook.html	"博客工作流使用手册"
+[2]: http://raylei.space/2022/03/09/9-keep-cdn-pics-updated/	"Jsdelivr CDN的图片缓存更新的解决方案"
+[3]: http://raylei.space/2023/02/17/27-Blogging_on_multiple_devices/	"多电脑端同步更新博客"
+[4]: https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot	"Adding repository custom instructions for GitHub Copilot"
+[5]: https://github.com/CyanoHao/Resource-Han-Rounded	"Resource Han Rounded"
+[6]: https://github.com/Brooooooklyn/canvas	"@napi-rs/canvas"
+[7]: https://github.com/jsdelivr/jsdelivr#readme	"jsDelivr documentation"
+[8]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens	"Managing your personal access tokens"
+[9]: https://github.com/git-ecosystem/git-credential-manager	"Git Credential Manager"
+[10]: https://code.visualstudio.com/docs/languages/markdown	"Markdown and Visual Studio Code"

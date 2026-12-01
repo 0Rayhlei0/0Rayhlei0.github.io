@@ -6,7 +6,8 @@
     "build": "hexo generate",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
-    "server": "hexo server"
+    "server": "hexo server",
+    "blog": "node tools/blog.js"
   },
   "hexo": {
     "version": "6.0.0"
@@ -35,5 +36,8 @@
     "hexo-theme-landscape": "^0.0.3",
     "hexo-wordcount": "^6.0.1",
     "live2d-widget-model-tororo": "^1.0.5"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1"
   }
 }

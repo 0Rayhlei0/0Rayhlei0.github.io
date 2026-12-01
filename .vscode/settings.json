@@ -1,0 +1,26 @@
+{
+  // Ctrl+V a screenshot into a post: VS Code saves it to tools/paste/<post>/ and shows it in preview.
+  // Before publishing run `npm run blog -- images <N>` to upload them and switch links to the CDN.
+  "markdown.copyFiles.destination": {
+    "/source/_posts/*.md": "/tools/paste/${documentBaseName}/"
+  },
+  "markdown.copyFiles.overwriteBehavior": "nameIncrementally",
+  "markdown.editor.filePaste.enabled": "always",
+  "markdown.editor.drop.enabled": "always",
+
+  // Optional alternative: PicGo extension (Ctrl+Alt+U) uploads straight to Pics using the token.
+  "picgo.configPath": "C:\\Users\\RayHL\\.picgo\\config.json",
+
+  "[markdown]": {
+    "editor.wordWrap": "on"
+  },
+  "files.exclude": {
+    "public": true,
+    "db.json": true
+  },
+  "search.exclude": {
+    "public": true,
+    ".deploy_git": true,
+    "tools/fonts": true
+  }
+}
