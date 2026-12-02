@@ -11,6 +11,7 @@
  *   node tools/blog.js organize <N|all> [--dry-run]    move a post's images into Pics/posts/<post>/, rewrite links
  *   node tools/blog.js upload <file> [--dir inbox|posts/<post>] [--name <remote-name>] [--force]
  *   node tools/blog.js check  [N|all] [--online]
+ *   node tools/blog.js token  [--check]                paste + verify the PicGo token (stored in ~/.picgo/config.json)
  *   (uploads use the local ../Pics clone via git if present, else a token; force with --via git|api)
  *   Pics layout: posts/<post>/cover.jpg + 01.png, 02-name.png ...; blog_img/ = shared banners
  *
@@ -125,7 +126,7 @@ function request(method, url, { headers = {}, body } = {}) {
       }
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks) }));
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }));
     });
     req.on('error', reject);
     req.setTimeout(60000, () => req.destroy(new Error(`timeout: ${url}`)));
@@ -312,11 +313,85 @@ async function renderCover({ category, lines, outFile }) {
 
 function readToken() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
-  const cfg = path.join(os.homedir(), '.picgo', 'config.json');
+  const cfg = PICGO_CONFIG;
   if (!fs.existsSync(cfg)) fail('no GITHUB_TOKEN env var and no ~/.picgo/config.json found');
   const token = JSON.parse(fs.readFileSync(cfg, 'utf8'))?.picBed?.github?.token;
   if (!token) fail('~/.picgo/config.json has no picBed.github.token');
   return token;
+}
+
+const PICGO_CONFIG = path.join(os.homedir(), '.picgo', 'config.json');
+
+// Read a line from the terminal without echoing it (for pasting secrets).
+function promptHidden(question) {
+  return new Promise((resolve) => {
+    const stdin = process.stdin;
+    if (!stdin.isTTY) {
+      let data = '';
+      stdin.setEncoding('utf8');
+      stdin.on('data', (c) => { data += c; });
+      stdin.on('end', () => resolve(data.trim()));
+      return;
+    }
+    process.stdout.write(question);
+    stdin.setRawMode(true);
+    stdin.setEncoding('utf8');
+    stdin.resume();
+    let value = '';
+    const onData = (chunk) => {
+      for (const ch of chunk) {
+        if (ch === '\r' || ch === '\n') {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.removeListener('data', onData);
+          process.stdout.write(`${'*'.repeat(Math.min(value.length, 12))}\n`);
+          return resolve(value.trim());
+        }
+        if (ch === '\u0003') { process.stdout.write('\n'); process.exit(130); }
+        if (ch === '\u007f' || ch === '\b') value = value.slice(0, -1);
+        else value += ch;
+      }
+    };
+    stdin.on('data', onData);
+  });
+}
+
+// Verify a token can read and write Pics without creating a commit (writes an unreferenced blob).
+async function verifyToken(token) {
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+  const repo = await request('GET', `https://api.github.com/repos/${PICS_REPO}`, { headers });
+  if (repo.status === 401) return { ok: false, msg: 'GitHub rejected the token (wrong, revoked or expired).' };
+  if (repo.status !== 200) return { ok: false, msg: `cannot see ${PICS_REPO} (HTTP ${repo.status}). Check "Repository access" includes Pics.` };
+  const expires = repo.headers['github-authentication-token-expiration'];
+  const payload = JSON.stringify({ content: 'blog tool token check', encoding: 'utf-8' });
+  const blob = await request('POST', `https://api.github.com/repos/${PICS_REPO}/git/blobs`, {
+    headers: { ...headers, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+    body: payload,
+  });
+  if (blob.status !== 201) return { ok: false, msg: `token can read but not write ${PICS_REPO} (HTTP ${blob.status}). Set Contents to "Read and write".`, expires };
+  return { ok: true, expires };
+}
+
+// token [--check]: store a GitHub token for PicGo / API uploads in ~/.picgo/config.json and verify it.
+async function cmdToken(args) {
+  if (!fs.existsSync(PICGO_CONFIG)) fail(`${PICGO_CONFIG} not found`);
+  const cfg = JSON.parse(fs.readFileSync(PICGO_CONFIG, 'utf8'));
+  let token = cfg?.picBed?.github?.token;
+  if (!args.check) {
+    token = await promptHidden('Paste the fine-grained token (input hidden), then press Enter: ');
+    if (!token) fail('no token entered');
+    if (/^ghp_/.test(token)) console.log('WARN  this is a classic token; a fine-grained one (github_pat_...) limited to Pics is safer.');
+    else if (!/^github_pat_/.test(token)) fail('that does not look like a GitHub token (expected github_pat_...)');
+  } else if (!token) fail('no token stored yet - run "npm run blog -- token"');
+
+  const res = await verifyToken(token);
+  if (!res.ok) fail(`${res.msg}${args.check ? '' : ' Nothing was saved.'}`);
+  if (!args.check) {
+    cfg.picBed.github.token = token;
+    fs.writeFileSync(PICGO_CONFIG, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
+    console.log(`Saved to ${PICGO_CONFIG}`);
+  }
+  console.log(`Token OK: can read and write ${PICS_REPO}.${res.expires ? ` Expires ${res.expires}.` : ''}`);
 }
 
 function gitExe() {
@@ -702,6 +777,7 @@ async function main() {
     case 'upload': await cmdUpload(args); break;
     case 'images': await cmdImages(args); break;
     case 'organize': await cmdOrganize(args); break;
+    case 'token': await cmdToken(args); break;
     case 'check': await cmdCheck(args); break;
     default:
       console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].split('\n').slice(2).map((l) => l.replace(/^ \* ?/, '')).join('\n'));
