@@ -5,7 +5,7 @@ tags: [Typora,PicGo,GitHub,日常学习]
 categories: 博客维护
 description: "[第2篇]本文介绍了如何使用Markdown编辑器Typora及配套图片管理软件PicGo便捷地编辑和管理博文。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/blog.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/2-typora_picgo_config.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/2-typora_picgo_config/cover.jpg
 ---
 
 # 序言
@@ -63,7 +63,7 @@ Typora是一款专门用来编辑Markdown文件的编辑软件，他的最大特
 
 从Typora的上方选项中依次打开`格式→图像→全局图像设置`，然后会进入下图的界面，按图片中的设置配置打勾：
 
-![按图中方式配置](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220214215927465.png)
+![按图中方式配置](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/2-typora_picgo_config/01.png)
 
 选择插入图片时`上传图片`，下方下拉选单选择`PicGo-Core(command line)`，这时可以直接`下载或更新`。安装好`PicGo`后就需要配置图床了。
 
@@ -71,7 +71,7 @@ Typora是一款专门用来编辑Markdown文件的编辑软件，他的最大特
 
 为方便我选择的是GitHub的远程仓库作为我的图床，大家可以按照PicGo的[官方文档][4]生成该远程仓库的token用于使PicGo可以获得访问该仓库的权限。获得这个token之后我们就可以开始填写PicGo的配置文件，用户可以在命令行中输入`picgo set uploader`来进入交互式命令行：
 
-![image-20220214234833095](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220214234833095.png)
+![image-20220214234833095](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/2-typora_picgo_config/02.png)
 
 用方向上下键移动，回车选中github，然后命令行会分别要求你输入需要的参数以生成配置文件，填写完成后在命令行中继续输入`picgo use uploader`并选择刚刚配置的uploader来完成配置。按要求完成好后生成的配置文件如下，当然你也可以直接按Typora中的`打开配置文件`按钮或直接去到系统用户目录下`.picgo/config.json`中手动填入配置，但鉴于出错的可能性比较大，更推荐自动生成配置文件：
 
@@ -95,7 +95,7 @@ Typora是一款专门用来编辑Markdown文件的编辑软件，他的最大特
 
 此时你就已经在Typora中配置好了图床，按一下Typora中的`验证图片上传选项`按钮，显示验证成功，这时你就可以直接截图粘贴至你正在Typora中编辑的博文，Typora会自动帮你完成上传图片至图床并返回图片链接至你粘贴图片的位置的操作。
 
-![image-20220215000247746](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220215000247746.png)
+![image-20220215000247746](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/2-typora_picgo_config/03.png)
 
 #### 使用图床
 

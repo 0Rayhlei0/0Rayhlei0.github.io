@@ -5,7 +5,7 @@ tags: [日常学习, LeetCode, 数组算法, Python]
 categories: 编程算法
 description: "[第28篇] 从本篇开始研究各种经典算法的Python解法，第一篇以数组开始。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/28-Leetcode_algorithm_arrays.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/28-Leetcode_algorithm_arrays/cover.jpg
 katex: true
 ---
 

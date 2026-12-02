@@ -5,7 +5,7 @@ tags: [git,Github,日常学习]
 categories: 博客维护
 description: "[第9篇]本篇记录一下我为了让Jsdelivr CDN能及时更新我更改过的博客图片所尝试的努力和最后的解决方案。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/blog.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/9-keep-cdn-pics-updated.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/9-keep-cdn-pics-updated/cover.jpg
 ---
 
 # 序言
@@ -16,7 +16,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/9-keep-cdn-pi
 
 要搞清楚图片缓存不能按时更新的主要原因，首先先要了解一下`Jsdelivr`到底是怎么运作的。我在第二篇文章里简单地介绍过他的基本原理就是将上传的资料缓存在各地的边缘服务器中，然后每次链接被请求时直接从距离请求最近的服务器中响应请求。而从`JSdelivr`的官网中我们可以看到它具体的实现方法如下图所示：
 
-![JSdelivr工作原理图](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/infographics.png)
+![JSdelivr工作原理图](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/9-keep-cdn-pics-updated/01-infographics.png)
 
 可以注意到`Jsdelivr`除了拥有我们之前介绍的缓存服务器以外还有一项功能，是由`亚马逊`提供的`S3云储存服务`。根据其官方的介绍：
 

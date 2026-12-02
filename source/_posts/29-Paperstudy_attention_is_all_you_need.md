@@ -5,7 +5,7 @@ tags: [日常学习, Deep Learninng, 论文解读, NLP]
 categories: 编程算法
 description: "[第29篇] 本篇解读NLP领域著名论文,提出Transformer结构的《Attention is all you need》以及其他自然语言模型的相关知识。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/29-Paperstudy_attention_is_all_you_need.png
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/cover.png
 katex: true
 sticky: 100
 ---
@@ -26,11 +26,11 @@ sticky: 100
 
 从2013年开始，研究者开始大量使用深度学习网络构建NLP模型，最早被用来处理序列数据的RNN([Elman, 1990][5])以及为消除经典RNN模型梯度消失和梯度爆炸问题而出现的LSTM([Hochreiter & Schmidhuber, 1997][6])和GRU([Kyunghyun Cho et al., 2014][7])，它们的基本原理都是通过将前文特征按顺序输入下一个单元从而实现依次输入处理序列信息的功能，具体参见[这篇博文][8]。除此之外还有CNN网络([Kalchbrenner et al., 2014][9])和Recursive neural networks([Socher et al., 2013][10])也都在自然语言处理上有所应用。
 
-![Vanilla RNN, h_t表示在t位置的输出，x_t表示输入。也即在每个时间点除了输入当时的数据x以外还输入上一个时间点的输出h_（t-1）](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/RNN-unrolled.png)
+![Vanilla RNN, h_t表示在t位置的输出，x_t表示输入。也即在每个时间点除了输入当时的数据x以外还输入上一个时间点的输出h_（t-1）](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/01-RNN-unrolled.png)
 
 2014年，谷歌的三位学者提出Seq2Seq模型([Sutskever et al., 2014][11])，其原理是使用一个RNN结构作为Encoder将输入的序列编码为一个含有序列信息的`语境矢量(Context vector)`然后用这个输出的矢量输入另一个RNN的Decoder中从而输出另一个序列信息。顾名思义，Seq2Seq的出现使得序列数据可以用于生成另一个序列，这弥补了深度学习网络此前只能进行语言模型或情感分析等简单任务的短板。但Seq2Seq结构本身并没有解决Encoder的输入序列过长时神经网络模型很难在一个单一的语境矢量中有效抓住所有有效信息的弊病，为解决这个问题，Transformer结构中最关键的`注意力机制(Attention)`被提出([Bahdanau et al., 2015][12])，其原理是在Seq2Seq模型的基础上在Decode每一个目标单元时同时加入用来强调与该单元相关的Encoder单元语境的注意力模块，从而达到翻译每个目标位置时给予原文中单词不同权重的目的。
 
-![t时刻的attention模块示意图，s^(t-1)表示decoder模块上一个时刻的隐藏状态，a^t表示encoder模块中每个时刻的输出结果，最终的context向量则是将每个时刻的a^t加权加总后的语境向量，包含了需要在该时刻关注的输入信息。](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/v2-bb14e7491f244b7e553e816d046cd985_720w.webp)
+![t时刻的attention模块示意图，s^(t-1)表示decoder模块上一个时刻的隐藏状态，a^t表示encoder模块中每个时刻的输出结果，最终的context向量则是将每个时刻的a^t加权加总后的语境向量，包含了需要在该时刻关注的输入信息。](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/02.webp)
 
 最终在2017年，谷歌机器翻译团队决定彻底抛弃RNN和CNN等传统结构，直接使用Attention机制架构多层自注意结构来完成机器翻译任务，并取得很好的效果([Vaswani et al., 2017][13])。到这里我们终于可以看看这篇文章到底讲了什么了, 本篇内容参考了很多著名大佬对Transformer的解读，包括[Andrew Ng][14], [Michael Phi][15],  [Jay Alammar][16], [Sebastian Raschka][17]， [Prafulla Dalvi][17]等，其中Andrew Ng和Michael Phi通过视频讲解或动画演示来介绍Transformer的大致概念和原理；Jay Alamar的博客将各种内容讲得非常细致，适合新手，推荐阅读；Sebastian Raschka和Prafulla Dalvi分别通过代码实现和数字实例解释抽象的结构，也可辅助理解,。
 
@@ -46,7 +46,7 @@ Attention(Q,K,V)=softmax(\frac{QK^T}{\sqrt{d_k}})V
 $$
 下图为原文图示对应上方公式的表达，其中Mask部分为Decoder部分特有，这里暂且不看；大写的QKV分别代表每个词的qkv向量组成的矩阵，该图中QKV中每行为输入序列中的一个词，列为上文提到的64维特征，也就是说假设输入是三个词的"I love you"，那么QKV就都是3x64的矩阵。
 
-![原文中图示Attention的计算方式，其中mask只有Decoder部分有，Encoder部分没有，mask的作用后面再解释](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20230827154436081.png)
+![原文中图示Attention的计算方式，其中mask只有Decoder部分有，Encoder部分没有，mask的作用后面再解释](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/03.png)
 
 因此上图中第一步$QK^T$的结果会是一个行代表query列代表key的3x3矩阵，其中的数字大小代表了每个qk pairs在64维空间上的相似度；第二步Scale是为了减小点乘的梯度波动而将上面3x3矩阵中的每个数字都除以空间维度的开方，因为点乘的结果可能使某个数字过大，这样后期计算softmax可能使这个结果的权重变成1其他都是0，所以这步操作也可以说是在分散注意力，在本例中这个值是$\sqrt{64}=8$；第三步softmax归一函数将每行的结果进行归一，大的增大，小的减少，经过这一步后3x3矩阵的每行的加和都会变成1，而每列就是该k对应q的在其他所有其他词中应占的权重，例如第1行第2列代表的就是"I"的query向量相对于"love"的k向量在“I love you”三个k向量中的权重，以机器翻译举例就是翻译"I"时应该对"love"分配的注意力权重；第四步将针对该q向量的每一个k向量的权重乘以其对应的v向量以重新获得针对每个输入词在64维向量空间上的重点分布，以矩阵来表示就是将此前3x3的权重矩阵乘以3x64的V矩阵，结果应该为3x64的矩阵，每一行都是一个q对应分配的注意力，也就是该自注意模块的输出结果。
 
@@ -54,7 +54,7 @@ $$
 
 所谓的多头注意力其实简单讲就是多个上文的自注意模块的组合，原文中使用了8个头也就是将8个不同的Wq, Wk, Wv针对每个词计算出的QKV矩阵简单拼接在一起后通过点乘另一个与Wq, Wk, Wv一同训练得到的大权重矩阵W0的方法整合在一起得到最终的注意力矩阵。
 
-![将每个头的结果按下图所示拼接在一起计算结果，注意Z矩阵的每一行对应输入中的一个词](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/transformer_attention_heads_weight_matrix_o.png)
+![将每个头的结果按下图所示拼接在一起计算结果，注意Z矩阵的每一行对应输入中的一个词](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/04-transformer_attention_heads_weight_matrix_o.png)
 
 在我们的例子中，8个头拼接出来的矩阵是3x512(512 = 64 x 头数，也就是8)，因此对应的权重矩阵W0为512x512，512列是为了将最终的乘积和重新整合成3x512的注意力矩阵从而与输入矩阵的规模统一，可以再次输入同一个单元。使用多头注意力的原因是避免单个注意力模块可能出现的某个词独占所有的注意力而导致理解不全面的情况，也就是说多头注意力拓展了模型完成自然语言任务时注意多个不同位置的能力，从另一个角度解释多头注意力就是从多个角度表示目标词的属性。
 
@@ -67,7 +67,7 @@ PE(pos, 2i+1) = \cos(\frac{pos}{10000^{2i/d_{model}}})\\
 $$
 其中pos是词在输入中出现的位置，i是维度。原文作者选用这个公式的原因是因为$PE_{pos+k}$可以被表达为$PE_{pos}$关于$k$的线性函数，因此他们认为模型可以从这之中获得不同词之间的相对位置关系信息。其他模型中使用过通过学习获得的位置编码方法，他们也进行过实验发现二者效果区别不大， 且此方法可以计算超过训练数据最长句子的位置编码，因此选用这个可以直接计算的位置编码矩阵。将原文使用的位置编码方法使用图像表达如下：
 
-![位置编码的图像表示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/attention-is-all-you-need-positional-encoding.png)
+![位置编码的图像表示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/05-attention-is-all-you-need-positional-encoding.png)
 
 ### 残差连接(Residual Connection)
 
@@ -77,7 +77,7 @@ $$
 $$
 其中$\mu$是均值，$\sigma$是标准差，$\gamma$和$\beta$都是控制标准化结果的常量参数。
 
-![残差连接和标准化](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/transformer_resideual_layer_norm_2.png)
+![残差连接和标准化](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/06-transformer_resideual_layer_norm_2.png)
 
 ### 前馈神经网络(Feed Forward Neural Network)
 
@@ -91,19 +91,19 @@ $$
 
 就如[前面](自注意机制(Self-Attention))提到的，原文中的注意力模块中有一个optional的Mask层，这个Mask只在Decoder中有在Encoder中没有，而之所以要在Decoder中加上这个Mask的原因是Decoder的任务是生成新的文本，而在之前提到的注意力机制中我们要计算每个key向量对某个query向量的注意力权重，但我们不能给予还没有生成的结果权重，因此我们需要将当前即将生成的query向量之后的key都mask掉，具体做法就是在$\frac{QK^T}{\sqrt{d_k}}$的结果之上覆盖一个`Look-ahead Mask`，由此当前词之后词的key向量都会变成-inf，softmax函数激活后这些部分的权重就会是0，因此权重只会分布在之前已经生成的结果上。
 
-![在QK矩阵之后覆盖Look-ahead Mask](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20230827214905913.png)
+![在QK矩阵之后覆盖Look-ahead Mask](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/07.png)
 
 ### 线性层(Linear Layer)
 
 线性层也就是`全连接层(Fully Connected Layer)`，需要这个结构的原因是我们最终需要将解码的数字输出为特定的单词，在这一层中的输出向量的每一个数字都代表一个已知的单词，例如我们的模型是翻译英语而我们已知的英语词有10000个，那么这一层Logits向量的长度就是10000。将Decoder输入这层线性层后对输出的Logits向量进行softmax激活，得到一个显示每个可能词概率的向量，概率最大的那个词就是我们最终选择的输出词。
 
-![Decoder->logits->log_probs->index->word](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/transformer_decoder_output_softmax.png)
+![Decoder->logits->log_probs->index->word](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/08-transformer_decoder_output_softmax.png)
 
 ## Tranformer结构
 
 到这里我们就拥有了组成Transformer结构的所有积木，回过头去看看整个Transformer的流程：
 
-![Tranformer结构详解](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/eAKQu.png)
+![Tranformer结构详解](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/29-Paperstudy_attention_is_all_you_need/09.png)
 
 ### 编码器(Encoder)
 

@@ -6,7 +6,7 @@ sticky: 4
 categories: MS Office
 description: "[第11篇] 本篇介绍了我使用MS Access为公司文档管理和查询开发的小工具，使用者可以使用这个工具非常方便地查询所需文档。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/office.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/11-MSAccess-documentation-tool.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/cover.jpg
 ---
 
 # 序言
@@ -31,11 +31,11 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/11-MSAccess-d
 
 另外我为工具设置了`两个主要入口`，一个供`数据维护者`使用，使用`分割窗体(Split form)`，用户可以在界面中进行数据的`增删改查`，包括对工具本身的版本记录进行修改。
 
-![维护端界面演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/1.gif)
+![维护端界面演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/01.gif)
 
 另一个则是供`其他同事`使用，界面更为简洁，用户从下拉菜单中选择要查询的数据，并且可以通过不同的方式筛选出要`查询`的数据，但没有增删改已有数据的权限。
 
-![用户端界面演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/2.gif)
+![用户端界面演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/02.gif)
 
 ## Access表单工具开发基础知识
 
@@ -67,9 +67,9 @@ Access中对表单的各方面配置都可以在`属性表(Property Sheet)`中�
 
 Access中有`宏(Macro)`和`VBA代码(Code)`的`生成器(Builder)`，在控件的事件选项卡中点击`...`按键就可以进入生成器选择窗口，而宏和代码都可以一定程度上完成对某个事件的编程，他们的区别在于功能性和复杂度上。`宏`使用已经定义好的动作模块来设定事件动作，`简单快捷但自由度受限`，而`VBA代码`则需要开发者更高的代码能力，但能够实现更加`复杂的事件任务`。
 
-![宏界面](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/macro.jpg)
+![宏界面](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/03-macro.jpg)
 
-![vba界面](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/vba_code.jpg)
+![vba界面](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/04-vba_code.jpg)
 
 在我们的工具中一些功能的实现结合了宏和VBA代码两种方式的使用。
 
@@ -95,7 +95,7 @@ End Sub
 
 我的文档工具中因为涉及较长文本的输入，而且会有比较多的主动换行，因此直接在窗口文本框输入可能不太方便编辑，一般情况下用户可以在文本框中按`Shift+F2`的快捷键组合来打开当前文本框的`Zoombox`，用户可以在这个更大的窗口中编辑文字，查询时内容展示也更加清晰明了。
 
-![Zoombox按钮演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/3.gif)
+![Zoombox按钮演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/05.gif)
 
 但显然快捷键组合对于普通用户来说有些过于繁琐了，因此我加了一个按钮，可以使用户在选择文本框后点击该按钮来打开这个文本框的`Zoombox`，只是在代码实现上稍微一些小小的注意事项，因为按钮本身是不具备`启动Zoombox`这个属性的，因此我们要将`focus`设定在点击按钮前的一个控件上，我的代码如下：
 
@@ -126,7 +126,7 @@ End Sub
 
 为了方便用户`查改数据`，我需要给表单加入`搜索`的功能，比较方便的方法就是使用表单中的`筛选功能`，通过`关键字搭配通配符`在不同的`字段`筛选便可以找出符合条件的数据。
 
-![关键字筛选演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/4.gif)
+![关键字筛选演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/06.gif)
 
 而对于工具的数据维护界面我使用的是`分割表单`，因此只要将需要的数据筛选出来，用户就可以在分割窗口中选择自己想要编辑的记录来操作。代码块如下：
 
@@ -177,7 +177,7 @@ End Sub
 
 在维护端要筛选出符合特定条件的记录可以直接筛选后在分割窗口中选择想要操作的数据，但在客户端我不希望使用分割窗体这么`"复杂"`的功能，我希望给用户更加简单易懂的操作界面。因此出现了我在这个工具开发中想出来的最有意思的一段代码和功能。那就是通过关键字搜索来限制`组合框(ComboBox)`中的显示内容，并且通过组合框的中值的选择来定位记录。
 
-![组合框选择记录演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/5.gif)
+![组合框选择记录演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/07.gif)
 
 最开始实现这个功能我是希望可以将在上一节的筛选后的`记录集(RecordSet)`填入组合框的`行来源(Row Source)`，结果找了半天也没有发现`Access VBA`有这个操作方法。因此我想到的办法是在`查找记录`控件的筛选记录功能之上再加入一个获取筛选出的记录的索引并`新建一个表`，然后直接将`行来源`的引用关联到这个新建的表中不就可以实现实时控制组合框内容了吗？测试了一下真的挺好用。代码如下：
 
@@ -244,7 +244,7 @@ End Sub
 
 完成了基本的查询功能之后，我还希望在`Tableau Dashboard`的文档工具中再加上一个`多关键字查询`的功能，我的设想是使用多个`AND条件`在`Description字段`中筛选用空格隔开的`每一个关键词`，这样如果用户想要找到一张可以看到`“CCBA YoY GWP”`的`Dashboard`，他只需要输入后就可以找到`Description`中同时出现了这几个关键词的记录，从而帮助用户快速定位他们需要的`Dashboard`。
 
-![关键词搜索演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/6.gif)
+![关键词搜索演示](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/11-MSAccess-documentation-tool/08.gif)
 
 而代码的实现逻辑也非常简单，即使利用上节中使用的限制组合框筛选数据的原理，只不过对于提取新建引索表的SQL语句需要根据输入框中的关键词循环一下，其中第一个词前用`WHERE DESCRIPTION LIKE '*FIRSTWORD*'`的格式而后面其他词则用`AND`替代`WHERE`。具体代码如下：
 

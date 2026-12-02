@@ -5,7 +5,7 @@ tags: [CFA一级,日常学习]
 categories: 金融分析
 description: "[第12篇] 本篇开始为CFA考试做准备，制定学习计划。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/12-CFA-level-1-overview.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/12-CFA-level-1-overview/cover.jpg
 ---
 
 # 序言

@@ -148,7 +148,7 @@
   <div>
     <h3 style="margin-top:0">Upload images <span class="tag agent">AGENT</span></h3>
     <div class="say">Upload the images for #45.</div>
-    <p>Every pasted image is pushed to the <code>Pics</code> repo as <code>post_img/image-&lt;timestamp&gt;.png</code>, and its link in the post is replaced with the CDN URL.</p>
+    <p>Every pasted image is pushed to the post's own folder in the <code>Pics</code> repo (<code>posts/45-…/01.png</code>, <code>02.png</code> … in the order they appear), and its link in the post is replaced with the CDN URL.</p>
     <p class="orrun">Or run it yourself: <code>npm run blog -- images 45</code></p>
   </div>
 </div>
@@ -196,7 +196,7 @@ git add -A; git commit -m "Add post 45"; git push origin hexo   <span class="c">
     <p><b>A. Paste now, upload later</b> (default, no token needed)<br>
     <kbd>Ctrl</kbd>+<kbd>V</kbd> → saved to <code>tools/paste/45-…/</code> → step 4 uploads them all in one go.</p>
     <p><b>B. Upload immediately</b> (PicGo)<br>
-    <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> → uploaded and the CDN link is inserted, just like Typora used to do.</p>
+    <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> → uploaded to <code>inbox/</code> and the CDN link is inserted, just like Typora used to do. Afterwards say <i>"Organize the images of #45"</i> to file them into the post's folder.</p>
     <div class="note ok">Tip: select some text before pressing <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> and PicGo uses it as the image file name.</div>
   </div>
 </div>
@@ -211,7 +211,7 @@ tags: [工作学习, Docker, Linux]
 categories: 编程算法
 description: "[第45篇] 本章为……的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basics.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/45-Docker_basics/cover.jpg
 ---</code></pre>
   <table>
     <tr><th>Rule</th><th>Example</th></tr>
@@ -221,7 +221,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basic
     <tr><td>Description starts with the post number</td><td><code>[第45篇] …</code></td></tr>
     <tr><td>Body: 序言/前言 → 正文 → 最后 → references</td><td><code>[1]: https://… "标题"</code></td></tr>
     <tr><td>Last line is the post number</td><td><code>[第45篇]</code></td></tr>
-    <tr><td>New images use <code>@main</code></td><td>old posts keep <code>@latest</code>, don't touch</td></tr>
+    <tr><td>Each post's images live in its own folder, linked with <code>@main</code></td><td><code>Pics/posts/45-Docker_basics/</code></td></tr>
   </table>
 </div>
 
@@ -239,7 +239,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basic
 
 <h3>Cover style</h3>
 <div class="card cover-demo">
-  <img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blog_workflow.jpg" alt="cover example">
+  <img src="https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/44-AI_agent_blog_workflow/cover.jpg" alt="cover example">
   <div>
     <p style="margin-top:0">The category banner, blurred, with the title in white rounded font (<i>Resource Han Rounded</i>) centred on top. 1500×1000 JPG, about 100 KB.</p>
     <ul>
@@ -250,6 +250,21 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basic
   </div>
 </div>
 
+<h3>Where images live (the <code>Pics</code> repo)</h3>
+<div class="card">
+<pre><code>Pics/
+├── blog_img/                  <span class="c"># category banners + logo, shared by many posts</span>
+├── posts/
+│   └── 45-Docker_basics/      <span class="c"># one folder per post, same name as the .md file</span>
+│       ├── cover.jpg          <span class="c"># the cover</span>
+│       ├── 01.png             <span class="c"># images numbered in the order they appear</span>
+│       └── 02-docker_arch.png <span class="c"># a readable original file name is kept as a suffix</span>
+├── inbox/                     <span class="c"># instant PicGo uploads, waiting to be organized</span>
+├── unused/                    <span class="c"># images no post uses any more</span>
+└── legacy-map.json            <span class="c"># old cover_img/ + post_img/ paths → new paths</span></code></pre>
+  <p style="margin-bottom:0">You never have to move files by hand: <code>images</code> puts new images in the right folder, and <code>organize</code> tidies a post whose links point anywhere else (e.g. a draft written on another computer with the old Typora links).</p>
+</div>
+
 <h2 id="commands"><span class="num">5</span> Command reference</h2>
 <div class="card">
   <p style="margin-top:0">Run these in the VS Code terminal (<kbd>Ctrl</kbd>+<kbd>`</kbd>) from the blog folder. Normally the agent runs them for you.</p>
@@ -258,8 +273,9 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basic
     <tr><td><code>npm run blog -- next</code></td><td>Next free post number</td></tr>
     <tr><td><code>npm run blog -- new --title … --category … --slug …</code></td><td>Create post + cover (<code>--upload</code> to upload the cover too)</td></tr>
     <tr><td><code>npm run blog -- cover 45 [--text "a|b"] [--upload] [--force]</code></td><td>(Re)generate a cover → <code>tools/out/</code></td></tr>
-    <tr><td><code>npm run blog -- images 45 [--dry-run]</code></td><td>Upload pasted images, rewrite links</td></tr>
-    <tr><td><code>npm run blog -- upload &lt;file&gt; --dir post_img</code></td><td>Upload any single file to Pics</td></tr>
+    <tr><td><code>npm run blog -- images 45 [--dry-run]</code></td><td>Upload pasted images into the post's folder, rewrite links</td></tr>
+    <tr><td><code>npm run blog -- organize 45 [--dry-run]</code></td><td>Move every image the post uses into <code>posts/45-…/</code> and fix its links (<code>all</code> = every post)</td></tr>
+    <tr><td><code>npm run blog -- upload &lt;file&gt; [--dir inbox]</code></td><td>Upload any single file to Pics</td></tr>
     <tr><td><code>npm run blog -- check 45 --online</code></td><td>Check conventions + that every image loads (<code>all</code> = every post)</td></tr>
     <tr><td><code>npx hexo s</code></td><td>Local preview at localhost:4000</td></tr>
     <tr><td><code>npx hexo clean; npx hexo g; npx hexo d</code></td><td>Build and publish the site</td></tr>
@@ -291,7 +307,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/45-Docker_basic
 
 <h2 id="trouble"><span class="num">7</span> Troubleshooting</h2>
 <details><summary>An image shows as broken / returns 403</summary>
-  <p>The link probably uses <code>@latest</code>. That alias only points to the last <i>release</i> of Pics (v1.0.35), so newer files aren't there. Change <code>@latest</code> to <code>@main</code> in that link. <code>check 45 --online</code> catches this.</p>
+  <p>If the image was uploaded in the last few minutes, just wait: jsDelivr's servers sometimes answer 403 for a new file until it's cached, then re-run <code>check 45 --online</code>. If it persists, the link probably uses <code>@latest</code>. That alias only points to the last <i>release</i> of Pics (v1.0.35, the old folder layout), so newer files aren't there. Ask the agent to <i>"organize the images of #45"</i>; it moves the file into the post's folder and switches the link to <code>@main</code>.</p>
 </details>
 <details><summary>I replaced an image but the site still shows the old one</summary>
   <p>jsDelivr caches <code>@main</code> for up to 12 h. Re-upload with <code>--force</code> (the tool purges the cache automatically), or open <code>https://purge.jsdelivr.net/gh/0Rayhlei0/Pics@main/&lt;path&gt;</code> in a browser.</p>

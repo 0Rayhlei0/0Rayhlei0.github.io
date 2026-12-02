@@ -5,7 +5,7 @@ category: 编程算法
 tag: [Python,Selenium,工作学习]
 description: "[第4篇]本篇文章主要介绍了在公司项目中用Selenium做自动化测试的方法。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/4-Selenium_documentation_learning.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/4-Selenium_documentation_learning/cover.jpg
 ---
 
 # 序言
@@ -233,13 +233,13 @@ select.select_by_value(value) # 按选项值选中
 
 刚刚接触开发者工具的时候完全不知道如何在花里胡哨的html文件中找到网页中的某个元素，只知道在body里面一个一个往下找，对应着页面上的高亮一点一点往里点，后来才知道原来用Chrome的`这个功能`就可以快速定位到元素在html文件中的位置，非常方便。这是全世界都知道所以才没有被任何教程提及吗？
 
-![按下这个“定位”按钮再点想找的元素就可以定位到该元素在html中的位置](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220224195103131.png)
+![按下这个“定位”按钮再点想找的元素就可以定位到该元素在html中的位置](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/4-Selenium_documentation_learning/01.png)
 
 ### 得到元素的XPath
 
 同样也是一个大概所有人都知道(所以没有在任何教程里见到提及)，但我是自己玩了老半天才偶然发现的功能。原来在开发者工具中右键点击元素，找到`复制→复制XPath`就可以直接得到这个元素相对路径的XPath，不确定Chrome的算法是怎样，但似乎这个复制XPath是在尽量选择`不会导致ambiguity`的方式引用。
 
-![对元素点击右键，然后依次按复制→复制XPath](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220224195027232.png)
+![对元素点击右键，然后依次按复制→复制XPath](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/4-Selenium_documentation_learning/02.png)
 
 # 最后
 

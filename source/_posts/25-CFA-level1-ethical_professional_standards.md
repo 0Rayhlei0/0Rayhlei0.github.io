@@ -5,7 +5,7 @@ tags: [CFA一级,道德和职业标准, 日常学习]
 categories: 金融分析
 description: "[第25篇] 本篇将包括CFA一级考试中道德和职业标准(Ethical and Professional Standards)科目的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/25-CFA-level1-ethical_professional_standards.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/25-CFA-level1-ethical_professional_standards/cover.jpg
 katex: true
 ---
 
@@ -95,7 +95,7 @@ CFA道德行为准则规定对`6类对象(Public, Clients, Prospective clients, 
 
 # Reading 3 七大准则
 
-![七大准则](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20221112232903385.png)
+![七大准则](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/25-CFA-level1-ethical_professional_standards/01.png)
 
 ## I.职业性(Professionalism)
 

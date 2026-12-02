@@ -5,7 +5,7 @@ category: MS Office
 description: "[第15篇]本篇主要介绍在使用Access报表功能帮助开发公司的报价单排版打印工具时使用的一些小技巧与代码。"
 tag: [Access,VBA,工作学习]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/office.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/15-A_quotation_printing_tool.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/15-A_quotation_printing_tool/cover.jpg
 ---
 
 # 序言

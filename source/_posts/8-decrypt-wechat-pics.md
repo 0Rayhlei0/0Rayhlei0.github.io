@@ -5,7 +5,7 @@ tags: [微信,解码,Python,日常学习]
 categories: 信息安全
 description: "[第8篇]本篇中我稍微深入了解了一下微信存储聊天图片的方式(.dat文件)以及相应的解码方式。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/security.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/8-decrypt-wechat-pics.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/8-decrypt-wechat-pics/cover.jpg
 katex: true
 ---
 
@@ -33,11 +33,11 @@ $$
 
 我们就借用[这位大佬][1]的代码和思路，先随便拿张图试试。先用[sublime text编辑器][2]的十六进制模式查看一下这个被抽中的幸运图片的内容：
 
-![dat文件开头是'6641'](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220305125220649.png)
+![dat文件开头是'6641'](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/8-decrypt-wechat-pics/01.png)
 
 这时用计算器的程序员模式算一下$\mathrm{0x6641\oplus 0xffd8}$的结果：
 
-![结果是'9999'，因此可知x是'99'](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220305125751063.png)
+![结果是'9999'，因此可知x是'99'](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/8-decrypt-wechat-pics/02.png)
 
 那就把这个`幸运图片(.dat)`的每一个字节对`99`做一次`异或运算`吧：
 
@@ -61,7 +61,7 @@ imageDecode(name)
 
 运行后发现果不其然，图片信息被还原了：
 
-![image-20220305130647692](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220305130647692.png)
+![image-20220305130647692](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/8-decrypt-wechat-pics/03.png)
 
 看来方法是没有问题的，但似乎用计算器算x这个步骤有些脱裤放屁的嫌疑了，直接用Python算好了自己代进去不就好了，这样就可以把解码步骤一般化啦。那就改进一下吧。
 
@@ -154,9 +154,9 @@ if __name__ == '__main__':
 
 用py2exe包把文件打包成一个`exe文件`，大小大概`7.6M`比较合理。把这个exe文件复制去我自己的微信image文件夹下双击运行，程序就开始慢慢跑起来了。
 
-![把exe文件放在微信image文件夹下双击便可运行](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220306195549214.png)
+![把exe文件放在微信image文件夹下双击便可运行](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/8-decrypt-wechat-pics/04.png)
 
-![所有图片都被复原了~！](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220306195720817.png)
+![所有图片都被复原了~！](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/8-decrypt-wechat-pics/05.png)
 
 结果非常完美！运行体验也很好！
 

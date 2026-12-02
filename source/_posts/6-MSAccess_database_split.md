@@ -5,7 +5,7 @@ category: MS Office
 description: "[第6篇]本篇介绍了为加强同事使用的Access数据库的同步性(synchronization)和可用性(availability)而使用的分割数据库前后端的方法。"
 tag: [Access,工作学习]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/office.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/6-MSAccess_database_split.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/cover.jpg
 ---
 
 # 序言
@@ -94,33 +94,33 @@ Access中的宏是一种用以给数据库`增加特定功能`的简单的`编�
 
    在`All Access Objects(所有Access对象)`选项上右键，选择`Navigation Options(导航选项)`，这时会打开一个对话框，将`Show Hidden Objects(显示隐藏对象)`打勾并且确定。
 
-   ![打开导航选项](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301124556871.png)
+   ![打开导航选项](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/01.png)
 
-   ![勾选显示隐藏对象并确认](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301124707290.png)
+   ![勾选显示隐藏对象并确认](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/02.png)
 
    这时回到`All Access Objects栏`中，如果文件中有被隐藏的对象，会看到他们现在呈半透明色，右键点击他们按`Unhide in this Group(该组中取消隐藏)`即可解除隐藏。确保你要分割的文件中没有隐藏的表。
 
-   ![image-20220301124841322](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301124841322.png)
+   ![image-20220301124841322](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/03.png)
 
 2. 分割数据库本身就非常简单了，只需要在`Database Tools(数据库工具)`选项卡上的`Move Data(移动数据)`组中，点击`Access Database(Access数据库)`，就会出现图中这个`Database Splitter(数据库分割向导)`。现在点击`Split Database(分割数据库)`按钮。
 
-   ![image-20220301125110106](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301125110106.png)
+   ![image-20220301125110106](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/04.png)
 
 3. 单击`Split Database(分割数据库)`按钮后就会出现浏览文件路径的对话框，这里就是设定`后端`的所在地的地方，我们选择到我们已经准备好的共享文件夹中，确保需要使用这个数据库的用户都可以访问这个共享文件夹。数据库名称和文件类型都可以改，但没有必要(`除非有特别的理由`，否则只有坏处没有好处)。
 
-   ![image-20220301125246928](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301125246928.png)
+   ![image-20220301125246928](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/05.png)
 
 4. 设置完成后点击`Split(分割)`Access就会开始自动分割数据库了，原数据库中的`表`都会被复制到刚刚设定的`后端文件`中，而这时我们进行这些操作的文件就是`前端文件`了，`表以外的其他对象`就都在前端文件中了，前后端是通过网络绑定连接在一起的。数据库分割完成后会弹出`分割成功`的提示消息。
 
 5. 这里加一点是微软的`官方教程没有提到`的，那就是前后端分割完成后还需要点击`Database Tools(数据库工具)`选项卡上的`Tools(工具)`组中的`Compact and Repair Database(压缩和修复数据库)`，否则前端数据库的大小可能跟分割前一样大。按照微软的说法，这是因为Access的运作方式中即使删除对象，它也不会立即将该对象曾经占用的硬盘空间释放。如果你对数据库中删改的需求很多量也很大的话，你也可以设置自动压缩和修复数据库，方法[参考这里][8]。
 
-   ![image-20220301125322541](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301125322541.png)
+   ![image-20220301125322541](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/06.png)
 
 6. 最后，为了限制使用者对前后端数据的更改权限，我们把刚刚的前端文件(`.accdb格式`)保存为已编译的二进制文件(`.accde`)，既将前端中可以设计更改数据库逻辑的源代码编译保存，这样二进制文件的用户可以照常使用前端需求数据，但无法对他的功能和设计做改变。具体来说只需要在前端文件中点击`Save as(另存为)`然后按下图中选择并保存在希望的位置即可。
 
    有一点特别需要注意的是，accde格式文件中不能有空的VBA函数，这些函数在accdb格式中编译不会报错，但在转换为accde格式后会导致所有VBA程序停止运行，如果不知道的话比较难以发现。
 
-   ![image-20220301125353890](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301125353890.png)
+   ![image-20220301125353890](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/07.png)
 
 7. 这时候我们已经把后端的数据库放在了共享文件夹中，并且已经有了一个可以连接后端数据库的前端文件，剩下的我们只需要把这些前端文件分发给我们的数据库用户就可以了，通过电子邮件，U盘，或者共享文件夹都可以，用户只要保存一份前端文件的副本在自己的本地硬盘中，确保他们可以通过网络访问共享文件夹，那么他们就可以像以前一样使用表以外的Access的数据提取展示等功能了。
 
@@ -132,11 +132,11 @@ Access中的宏是一种用以给数据库`增加特定功能`的简单的`编�
 
    `首先`把后端数据库复制并粘贴到你想要的新位置，`然后`如图所示点击`External Data(外部数据)`选项卡上`Import&Link(导入和连接)`组中的`Linked Table Manager(链接表管理器)`。在`链接表管理器`中你可以分别连接当前前端数据库绑定的每一个表的位置，在我们的情况中我们只需要`Select All(选择全部)`然后点击上方`Relink(重新连接)`，然后选择到你新复制到的后端数据库位置。
 
-   ![image-20220301125452427](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301125452427.png)
+   ![image-20220301125452427](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/08.png)
 
    点击确定之后会有一个弹窗，如果你新的后端数据库没有做任何更改，那么这里`不要点Yes`。点`No`它就会开始自动帮你把所有的连接从旧的位置一张表一张表地连接到新位置的每一张同名表上，但如果你点了Yes，它会要求你每一张表给他提供新的名字，除非你真的有表名字的变化否则`千万别按错了`，不然会浪费很多时间。
 
-   ![image-20220301125530871](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301125530871.png)
+   ![image-20220301125530871](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/6-MSAccess_database_split/09.png)
 
    # 最后
 

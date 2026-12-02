@@ -8,9 +8,11 @@
  *                             [--no-cover] [--upload]
  *   node tools/blog.js cover  <N> [--text "line1|line2"] [--upload] [--force]
  *   node tools/blog.js images <N> [--dry-run]          upload pasted local images, rewrite links
- *   node tools/blog.js upload <file> [--dir cover_img|post_img] [--name <remote-name>] [--force]
+ *   node tools/blog.js organize <N|all> [--dry-run]    move a post's images into Pics/posts/<post>/, rewrite links
+ *   node tools/blog.js upload <file> [--dir inbox|posts/<post>] [--name <remote-name>] [--force]
  *   node tools/blog.js check  [N|all] [--online]
  *   (uploads use the local ../Pics clone via git if present, else a token; force with --via git|api)
+ *   Pics layout: posts/<post>/cover.jpg + 01.png, 02-name.png ...; blog_img/ = shared banners
  *
  * See handbook/blog-handbook.html for the full workflow.
  */
@@ -33,7 +35,7 @@ const PASTE_DIR = path.join(__dirname, 'paste');
 
 const PICS_REPO = '0Rayhlei0/Pics';
 const PICS_BRANCH = 'main';
-// New posts use @main (works immediately after upload). Older posts use @latest (needs a Pics release).
+// All post images use @main (works immediately after upload). Only blog_img banners in the theme config use @latest.
 const CDN = `https://cdn.jsdelivr.net/gh/${PICS_REPO}@${PICS_BRANCH}`;
 
 // category -> banner name in Pics/blog_img (mirrors category_per_img in _config.butterfly.yml)
@@ -117,7 +119,7 @@ function yamlString(s) {
 function request(method, url, { headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
     const req = https.request(url, { method, headers: { 'User-Agent': 'rayhlei-blog-tool', ...headers } }, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && method === 'GET') {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && (method === 'GET' || method === 'HEAD')) {
         res.resume();
         return resolve(request(method, new URL(res.headers.location, url).toString(), { headers }));
       }
@@ -133,6 +135,92 @@ function request(method, url, { headers = {}, body } = {}) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let i = 0;
+  const worker = async () => { while (i < items.length) { const k = i++; results[k] = await fn(items[k], k); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+// ---------------------------------------------------------------- Pics layout
+//
+// Pics/
+//   blog_img/                 site-wide banners and logo (shared, never moved)
+//   posts/<post-stem>/        everything one post uses: cover.jpg, 01.png, 02-some_name.png ...
+//   inbox/                    landing folder for ad-hoc uploads (PicGo); `organize` moves them into a post
+//   unused/                   files no post references
+//   legacy-map.json           old path -> new path, for links in drafts written before the reorganisation
+
+const PICS_URL_RE = /https:\/\/(?:cdn|fastly)\.jsdelivr\.net\/gh\/0Rayhlei0\/Pics(?:@[^/\s)"'<>]+)?\/([^\s)"'<>`]+)/g;
+
+function postFolder(stem) { return `posts/${stem}`; }
+
+function decodePath(p) {
+  try { return p.split('/').map(decodeURIComponent).join('/'); } catch (e) { return p; }
+}
+
+function encodePath(p) { return p.split('/').map(encodeURIComponent).join('/'); }
+
+// Apply fn to the parts of a markdown file that are not fenced code blocks or inline code.
+function outsideCode(raw, fn) {
+  const re = /^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*\r?$|`[^`\n]*`/gm;
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(raw))) {
+    out += fn(raw.slice(last, m.index)) + m[0];
+    last = m.index + m[0].length;
+  }
+  return out + fn(raw.slice(last));
+}
+
+// Pics paths referenced by a post (outside code), in order of first appearance.
+function picsRefs(raw) {
+  const refs = [];
+  outsideCode(raw, (seg) => {
+    for (const m of seg.matchAll(PICS_URL_RE)) refs.push(decodePath(m[1]));
+    return seg;
+  });
+  return [...new Set(refs)];
+}
+
+// Keep a readable original name as a suffix (e.g. 03-RNN-unrolled.png); drop pasted/timestamp/hash names.
+function meaningfulSuffix(base) {
+  const b = base.trim();
+  if (/^(image|img|screenshot|snipaste|pasted|clipboard|cover)([-_ ]?\d.*)?$/i.test(b)) return '';
+  if (/[0-9a-f]{8,}/i.test(b) || !/^[A-Za-z][A-Za-z0-9_-]*$/.test(b)) return '';
+  if (!/[-_]/.test(b) && (b.length < 5 || b !== b.toLowerCase())) return '';
+  return `-${b}`;
+}
+
+function imageName(num, srcBase, ext) {
+  return `${String(num).padStart(2, '0')}${meaningfulSuffix(srcBase)}${ext.toLowerCase()}`;
+}
+
+// Highest NN already used in posts/<stem>/ (Pics clone and links in the post).
+function maxImageNumber(stem, refs) {
+  const nums = [];
+  const dir = path.join(PICS_LOCAL, ...postFolder(stem).split('/'));
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) { const m = /^(\d+)/.exec(f); if (m) nums.push(Number(m[1])); }
+  for (const r of refs) {
+    if (!r.startsWith(`${postFolder(stem)}/`)) continue;
+    const m = /^(\d+)/.exec(path.posix.basename(r));
+    if (m) nums.push(Number(m[1]));
+  }
+  return nums.length ? Math.max(...nums) : 0;
+}
+
+function readLegacyMap() {
+  const f = path.join(PICS_LOCAL, 'legacy-map.json');
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+}
+
+function writeLegacyMap(map) {
+  const sorted = Object.fromEntries(Object.keys(map).sort().map((k) => [k, map[k]]));
+  fs.writeFileSync(path.join(PICS_LOCAL, 'legacy-map.json'), `${JSON.stringify(sorted, null, 2)}\n`, 'utf8');
+}
 
 // ---------------------------------------------------------------- cover
 
@@ -293,10 +381,10 @@ async function uploadViaApi(items, force) {
   }
 }
 
-async function waitForCdn(url, purge) {
+async function waitForCdn(url, purge, method = 'HEAD') {
   if (purge) await request('GET', url.replace('https://cdn.jsdelivr.net/', 'https://purge.jsdelivr.net/'));
   for (let attempt = 1; attempt <= 8; attempt++) {
-    const res = await request('GET', url).catch(() => ({ status: 0 }));
+    const res = await request(method, url).catch(() => ({ status: 0 }));
     if (res.status === 200) return true;
     await sleep(5000);
   }
@@ -323,7 +411,7 @@ async function uploadFiles(items, { force = false, via } = {}) {
   return urls;
 }
 
-async function uploadFile(localFile, { dir = 'cover_img', name, force = false, via } = {}) {
+async function uploadFile(localFile, { dir = 'inbox', name, force = false, via } = {}) {
   const remotePath = `${dir.replace(/\/+$/, '')}/${name || path.basename(localFile)}`;
   return (await uploadFiles([{ local: localFile, remotePath }], { force, via }))[0];
 }
@@ -355,7 +443,7 @@ async function cmdNew(args) {
     `categories: ${category}`,
     `description: ${yamlString(`[第${n}篇] ${desc}`)}`,
     `top_img: ${CDN}/blog_img/${CATEGORIES[category]}.jpg`,
-    `cover: ${CDN}/cover_img/${stem}.jpg`,
+    `cover: ${CDN}/${postFolder(stem)}/cover.jpg`,
     '---',
     '',
     '# 序言',
@@ -396,22 +484,16 @@ async function cmdCover(args) {
   await renderCover({ category, lines, outFile });
   const kb = Math.round(fs.statSync(outFile).size / 1024);
   console.log(`Cover generated: tools/out/${post.stem}.jpg (${kb} KB) lines: ${JSON.stringify(lines)}`);
-  if (args.upload) await uploadFile(outFile, { dir: 'cover_img', force: !!args.force });
+  if (args.upload) await uploadFile(outFile, { dir: postFolder(post.stem), name: 'cover.jpg', force: !!args.force });
 }
 
 async function cmdUpload(args) {
   const file = args._[0];
   if (!file) fail('upload requires a local file path');
-  await uploadFile(path.resolve(file), { dir: args.dir || 'cover_img', name: args.name, force: !!args.force, via: args.via });
+  await uploadFile(path.resolve(file), { dir: args.dir || 'inbox', name: args.name, force: !!args.force, via: args.via });
 }
 
-function timestampName(date, ext) {
-  const d = date;
-  const ms = String(d.getMilliseconds()).padStart(3, '0');
-  return `image-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}${ms}${ext}`;
-}
-
-// Upload every local image referenced by a post to Pics/post_img and rewrite the links to CDN URLs.
+// Upload every local image referenced by a post to Pics/posts/<stem>/ and rewrite the links to CDN URLs.
 async function cmdImages(args) {
   const n = args._[0];
   if (!n) fail('images requires a post number, e.g. "images 44"');
@@ -433,15 +515,13 @@ async function cmdImages(args) {
   }
   if (!found.size) { console.log(`#${post.num}: no local images to upload.`); return; }
 
-  const used = new Set();
+  if (hasPicsClone() && !args['dry-run']) git(['pull', '--rebase', '--quiet'], PICS_LOCAL);
+  let next = maxImageNumber(post.stem, picsRefs(raw)) + 1;
   const items = [];
   for (const [target, local] of found) {
-    let t = fs.statSync(local).mtime.getTime();
-    let name;
-    do { name = timestampName(new Date(t++), path.extname(local).toLowerCase()); }
-    while (used.has(name) || (hasPicsClone() && fs.existsSync(path.join(PICS_LOCAL, 'post_img', name))));
-    used.add(name);
-    items.push({ target, local, remotePath: `post_img/${name}` });
+    const ext = path.extname(local);
+    const name = imageName(next++, path.basename(local, ext), ext);
+    items.push({ target, local, remotePath: `${postFolder(post.stem)}/${name}` });
   }
   items.forEach((it) => console.log(`  ${path.relative(ROOT, it.local)}  ->  ${it.remotePath}`));
   if (args['dry-run']) return;
@@ -453,6 +533,89 @@ async function cmdImages(args) {
   const postPaste = path.join(PASTE_DIR, post.stem);
   if (fs.existsSync(postPaste) && !fs.readdirSync(postPaste).length) fs.rmdirSync(postPaste);
   console.log(`#${post.num}: ${items.length} image link(s) rewritten to CDN URLs.`);
+}
+
+// Move the images a post uses into Pics/posts/<stem>/ (cover.<ext>, 01.<ext>, ...) and rewrite its links.
+// Handles legacy cover_img/ + post_img/ files, inbox/ uploads and links in drafts from other devices.
+async function cmdOrganize(args) {
+  const target = args._[0];
+  if (!target) fail('organize requires a post number or "all", e.g. "organize 44"');
+  if (!hasPicsClone()) fail(`organize needs the local Pics clone at ${PICS_LOCAL}`);
+  const dry = !!args['dry-run'];
+  if (!dry) git(['pull', '--rebase', '--quiet'], PICS_LOCAL);
+
+  const posts = listPosts();
+  const selected = target === 'all' ? posts : [findPost(target)];
+  const legacy = readLegacyMap();
+  const info = new Map();
+  const owners = new Map();
+  for (const p of posts) {
+    const raw = fs.readFileSync(p.full, 'utf8');
+    const refs = picsRefs(raw);
+    info.set(p.stem, { raw, refs });
+    for (const r of refs) { if (!owners.has(r)) owners.set(r, new Set()); owners.get(r).add(p.stem); }
+  }
+
+  const moves = [];
+  const claimed = new Set();
+  const rewrites = [];
+  let warnings = 0;
+  for (const post of selected) {
+    const { raw, refs } = info.get(post.stem);
+    const { data } = readFrontMatter(post.full);
+    const coverPath = data.cover ? (String(data.cover).match(/\/Pics(?:@[^/]+)?\/(.+)$/) || [])[1] : null;
+    const folder = postFolder(post.stem);
+    let next = maxImageNumber(post.stem, refs) + 1;
+    const rename = new Map();
+    const say = (m) => { console.log(`  WARN ${m}`); warnings++; };
+    for (const p of refs) {
+      if (p.startsWith('blog_img/') || p.startsWith(`${folder}/`)) continue;
+      // Files parked in unused/ are pulled into the post that starts using them; other legacy paths are relinked.
+      if (legacy[p] && !legacy[p].startsWith('unused/')) { rename.set(p, legacy[p]); continue; }
+      const src = legacy[p] || p;
+      if (p.startsWith('posts/')) { say(`#${post.num} links ${p} from another post - left as is`); continue; }
+      if (owners.get(p).size > 1) { say(`${p} is shared by ${[...owners.get(p)].join(', ')} - left as is`); continue; }
+      if (!fs.existsSync(path.join(PICS_LOCAL, ...src.split('/')))) { say(`#${post.num} links ${p}, which is not in Pics - left as is`); continue; }
+      const ext = path.posix.extname(p);
+      const name = p === decodePath(coverPath || '') ? `cover${ext.toLowerCase()}` : imageName(next++, path.posix.basename(p, ext), ext);
+      const to = `${folder}/${name}`;
+      if (claimed.has(to) || fs.existsSync(path.join(PICS_LOCAL, ...to.split('/')))) fail(`${to} already exists in Pics`);
+      claimed.add(to);
+      rename.set(p, to);
+      moves.push({ from: src, to, key: p });
+    }
+    if (!rename.size) continue;
+    console.log(`#${post.num} ${post.stem}`);
+    for (const [from, to] of rename) console.log(`  ${from}  ->  ${to}${legacy[from] && !legacy[from].startsWith('unused/') ? '  (already moved, relink only)' : ''}`);
+    const updated = outsideCode(raw, (seg) => seg.replace(PICS_URL_RE, (u, p) => {
+      const d = decodePath(p);
+      return rename.has(d) ? `${CDN}/${encodePath(rename.get(d))}` : u;
+    }));
+    rewrites.push({ post, updated });
+  }
+  console.log(`\n${moves.length} file(s) to move, ${rewrites.length} post(s) to rewrite, ${warnings} warning(s)${dry ? ' (dry run, nothing changed)' : ''}`);
+  if (dry || !rewrites.length) return;
+
+  if (moves.length) {
+    for (const { from, to, key } of moves) {
+      fs.mkdirSync(path.join(PICS_LOCAL, ...path.posix.dirname(to).split('/')), { recursive: true });
+      git(['mv', '--', from, to], PICS_LOCAL);
+      legacy[key] = to;
+      if (from !== key) legacy[from] = to;
+    }
+    writeLegacyMap(legacy);
+    git(['add', '--', 'legacy-map.json'], PICS_LOCAL);
+    const scope = target === 'all' ? 'all posts' : `post ${selected[0].num}`;
+    git(['commit', '--quiet', '-m', `Organize ${moves.length} image(s) of ${scope} into posts/<post>/ by blog tool`], PICS_LOCAL);
+    git(['push', '--quiet', 'origin', PICS_BRANCH], PICS_LOCAL);
+    console.log(`Pushed ${moves.length} move(s) to ${PICS_REPO}.`);
+  }
+  for (const { post, updated } of rewrites) fs.writeFileSync(post.full, updated, 'utf8');
+  console.log(`Rewrote links in ${rewrites.length} post(s).`);
+
+  const urls = [...new Set(moves.map((m) => `${CDN}/${encodePath(m.to)}`))];
+  const bad = (await mapLimit(urls, 2, async (u) => ((await waitForCdn(u, false, 'HEAD')) ? null : u))).filter(Boolean);
+  console.log(bad.length ? `WARNING: CDN not serving yet:\n  ${bad.join('\n  ')}` : `CDN verified ${urls.length} new URL(s).`);
 }
 
 async function cmdCheck(args) {
@@ -488,19 +651,34 @@ async function cmdCheck(args) {
       warn(`top_img should be blog_img/${CATEGORIES[category]}.jpg for category ${category}`);
     }
     if (data.cover) {
-      const coverName = path.basename(String(data.cover)).replace(/\.[^.]+$/, '');
-      if (!coverName.startsWith(`${post.num}-`)) err(`cover "${path.basename(String(data.cover))}" belongs to another post (expected ${post.stem}.jpg)`);
-      else if (coverName !== post.stem) warn(`cover name "${coverName}" differs from filename "${post.stem}"`);
+      const cover = String(data.cover);
+      const legacyCover = /\/cover_img\/([^/]+)$/.exec(cover);
+      if (legacyCover) {
+        const coverName = legacyCover[1].replace(/\.[^.]+$/, '');
+        if (!coverName.startsWith(`${post.num}-`)) err(`cover "${legacyCover[1]}" belongs to another post`);
+        else warn(`cover is in the old cover_img/ folder - run "organize ${post.num}"`);
+      } else if (!/\/blog_img\//.test(cover) && !new RegExp(`/${postFolder(post.stem)}/cover\\.(jpe?g|png|webp)$`).test(cover)) {
+        err(`cover should be ${postFolder(post.stem)}/cover.jpg`);
+      }
     }
     if (/\]\((?!https?:\/\/)[^)]+\.(png|jpe?g|gif|webp)\)/i.test(body)) err('body has local image paths - upload them first');
+    const stray = picsRefs(body).filter((p) => !p.startsWith('blog_img/') && !p.startsWith('posts/'));
+    if (stray.length) warn(`${stray.length} image(s) outside posts/${post.stem}/ (e.g. ${stray[0]}) - run "organize ${post.num}"`);
 
     if (args.online) {
       const prose = body.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');
-      const urls = new Set([data.top_img, data.cover, ...(prose.match(/https:\/\/cdn\.jsdelivr\.net\/[^\s)"']+/g) || [])].filter(Boolean).map(String));
-      for (const url of urls) {
-        const res = await request('GET', url).catch((e) => ({ status: e.message }));
-        if (res.status !== 200) err(`image not reachable (HTTP ${res.status}): ${url}`);
-      }
+      const urls = [...new Set([data.top_img, data.cover, ...(prose.match(/https:\/\/cdn\.jsdelivr\.net\/[^\s)"'<>]+/g) || [])].filter(Boolean).map(String))];
+      const probe = async (url) => {
+        let res;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          res = await request('HEAD', url).catch((e) => ({ status: e.message }));
+          if (res.status === 200) break;
+          await sleep(3000);
+        }
+        return [url, res];
+      };
+      const results = await mapLimit(urls, 2, probe);
+      for (const [url, res] of results) if (res.status !== 200) err(`image not reachable (HTTP ${res.status}): ${url}`);
     }
 
     errors += issues.filter((i) => i[0] === 'ERROR').length;
@@ -523,6 +701,7 @@ async function main() {
     case 'cover': await cmdCover(args); break;
     case 'upload': await cmdUpload(args); break;
     case 'images': await cmdImages(args); break;
+    case 'organize': await cmdOrganize(args); break;
     case 'check': await cmdCheck(args); break;
     default:
       console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].split('\n').slice(2).map((l) => l.replace(/^ \* ?/, '')).join('\n'));

@@ -5,7 +5,7 @@ tags: [CFA一级,财务报表分析, 日常学习]
 categories: 金融分析
 description: "[第13篇] 本篇将包括CFA一级考试中财务报表分析(Financial Statement Analysis)科目的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/13-CFA-level1-financial-statement-analysis.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/13-CFA-level1-financial-statement-analysis/cover.jpg
 katex: true
 ---
 
@@ -287,7 +287,7 @@ US GAAP倾向于使用历史成本估计价值，而IFRS倾向于使用公允价
 
 通常利润表有两种记账列式方式，一般会计准则规定的是`By function格式(按会计科目列式，也称Multi-step format)`，也有按发生的费用的性质列式的`By Nature格式(按费用性质列式，也称Single-step format)`，通常上市公司发布的利润表都会按会计科目列式，但各项费用的性质一般会列在附注中。需要注意一点的是利润表中第一项的Revenue实际上是Net Revenue，也就是去掉预计商品`退货(Returns)`和`违约(Allowances)`的实际成交的收入。
 
-![image-20220415193138021](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220415193138021.png)
+![image-20220415193138021](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/13-CFA-level1-financial-statement-analysis/01.png)
 
 #### 变更会计方法
 

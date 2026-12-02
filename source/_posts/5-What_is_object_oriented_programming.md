@@ -5,7 +5,7 @@ category: 编程算法
 description: "[第5篇]本篇介绍了对程序员来说一定要知道的最基础的知识，什么是“面向对象编程(OOP)”什么是“面向过程编程(POP)”。"
 tag: [Python,日常学习]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/5-What_is_object_oriented_programming.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/5-What_is_object_oriented_programming/cover.jpg
 ---
 
 # 序言

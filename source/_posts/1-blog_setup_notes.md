@@ -5,7 +5,7 @@ tags: [Hexo,GitHub,git,日常学习]
 categories: 博客维护
 description: "[第1篇]本文介绍了我跟随枫叶的详细教程成功搭建本网站的过程中的一些心得以及需要注意的点。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/blog.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/1-blogsetupnotes.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/1-blog_setup_notes/cover.jpg
 ---
 
 # 序言
@@ -47,7 +47,7 @@ $ git config -l
 
 之所以强调要查看这个配置的原因是因为在枫叶的教程中给出的代码有**少许错误**：
 
-![教程中的代码没有带空格](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220210235741955.png)
+![教程中的代码没有带空格](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/1-blog_setup_notes/01.png)
 
 没有这个空格不会有任何报错，同时也不会有任何效果，我当时因为不知道这个小错误，还以为username与email都成功设置了，导致Git一直无法成功commit而找不到原因，需要注意。
 
@@ -69,7 +69,7 @@ $ git push origin main
 
 在实际操作中我还发现了这个改动导致git隐藏的一个地雷，那就是当我们用枫叶第三篇博客中提到的第二种git方法提交文件时，使用`git init`将不会初始化到我们想要的main分支，而是默认创建了master分支。这将直接导致我们之后使用`git push origin main`推至远程仓库时会报错，因为我们的本地仓库根本就不是main。
 
-![image-20220213115508276](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220213115508276.png)
+![image-20220213115508276](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/1-blog_setup_notes/02.png)
 
 这时我们要将这个本地仓库分支名改成我们想要推至的远程仓库，并且最好顺道把`git init`的默认分支也改成main，毕竟GitHub的默认分支都已经改成main了。然后你就可以继续按照教程快乐上传各种文件了。
 
@@ -90,7 +90,7 @@ node.js简单来说就是JavaScript的一种运行环境，而npm则是node.js�
 
 本篇中需要注意的一点是，设置npm的路径和环境变量时在nodejs文件夹中创建的两个node_cache和node_global文件夹需要在各自的属性中给与用户所有权限，否则会导致npm报错。
 
-![给予用户完全控制权限](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220211002517309.png)
+![给予用户完全控制权限](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/1-blog_setup_notes/03.png)
 
 ### Hexo是什么？
 

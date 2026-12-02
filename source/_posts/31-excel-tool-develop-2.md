@@ -5,7 +5,7 @@ tags: [Excel, VBA, 工作学习]
 categories: "MS Office"
 description: "[第31篇]记录此前工作中将部门每月保费预测的报告配合使用公式和VBA实现一键更新。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/office.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/31-excel-tool-develop-2.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/31-excel-tool-develop-2/cover.jpg
 ---
 
 # 序言

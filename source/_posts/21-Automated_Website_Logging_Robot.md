@@ -5,7 +5,7 @@ category: 编程算法
 description: "[第21篇]本篇记录了使用Python Selenium包为公司开发自动网页报价机器人时的一些功能实现。"
 tag: [Python, 工作学习, Selenium, RPA]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/21-Automated_Website_Logging_Robot.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/21-Automated_Website_Logging_Robot/cover.jpg
 ---
 
 # 序言

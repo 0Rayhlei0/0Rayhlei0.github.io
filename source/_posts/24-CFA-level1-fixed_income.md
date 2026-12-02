@@ -5,7 +5,7 @@ tags: [CFA一级,固定收益, 日常学习]
 categories: 金融分析
 description: "[第24篇] 本篇将包括CFA一级考试中固定收益(Fixed income)科目的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/24-CFA-level1-fixed_income.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/24-CFA-level1-fixed_income/cover.jpg
 katex: true
 ---
 
@@ -167,13 +167,13 @@ $$
 
 如下图所示，当YTM与债券票息相等时债券价格等于票面价值，关系为YTM越高债券价格越低的凸函数。
 
-![不含权债券价格随收益率YTM的变化关系](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20221027204210133.png)
+![不含权债券价格随收益率YTM的变化关系](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/24-CFA-level1-fixed_income/01.png)
 
 ### 债券价格与时间的关系
 
 如下图所示，在债券到期日当天，债券价格与票面价值相等，其关系为随时间接近票面价值的凹函数，变化速度越来越快。
 
-![时间越接近到期日，价格越接近票面价值](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20221027215200986.png)
+![时间越接近到期日，价格越接近票面价值](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/24-CFA-level1-fixed_income/02.png)
 
 ### 用即期利率(Spot rate)定价
 

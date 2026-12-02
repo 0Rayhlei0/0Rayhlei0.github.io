@@ -5,7 +5,7 @@ tags: [日常学习, Hexo, GitHub, AI Agent]
 categories: 博客维护
 description: "[第44篇] 本篇记录了我把博客的琐碎维护工作交给AI Agent的过程，以及搭建这套新工作流时用到的技术知识。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/blog_img/blog.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blog_workflow.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/44-AI_agent_blog_workflow/cover.jpg
 ---
 
 # 序言
@@ -22,7 +22,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blo
 
 先放结论，整个发布流程被拆成了6步，按`我`、`Agent`、`一起`三种角色分工：
 
-![新工作流概览](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20261202012704051.png)
+![新工作流概览](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/44-AI_agent_blog_workflow/01.png)
 
 | 步骤 | 谁来做 | 做什么 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blo
 
 每一步我只需要在Copilot的对话框里说一句话，比如"新建一篇文章，标题是xxx，分类是编程算法"，或者"把第45篇的图片传上去"，剩下的事情都由它调用工具完成。为了防止自己以后忘记怎么用，我还让它做了一份图文并茂的[使用手册][1]，平时开着放在浏览器的一个标签页里就行：
 
-![手册中的分步说明](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20261202012704166.png)
+![手册中的分步说明](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/44-AI_agent_blog_workflow/02.png)
 
 下面就按搭建的顺序记录一下各个部分背后的技术细节。
 
@@ -49,7 +49,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/44-AI_agent_blo
 - 标题以`[分类]`开头，`tags`里一定包含`日常学习`或`工作学习`。
 - `description`以`[第N篇]`开头，正文最后一行也是`[第N篇]`。
 - 正文结构是`序言/前言 → 正文 → 最后 → 参考链接`。
-- `top_img`按分类对应`_config.butterfly.yml`里`category_per_img`设置的横幅图，`cover`则是`Pics`仓库中`cover_img/`下与文件名同名的jpg。
+- `top_img`按分类对应`_config.butterfly.yml`里`category_per_img`设置的横幅图，`cover`则是`Pics`仓库中`posts/<文件名>/`文件夹下的`cover.jpg`（见下文4.3节）。
 
 ### 2.2 给Agent写一份"工作手册"
 
@@ -116,7 +116,7 @@ lines.forEach((line, i) => ctx.fillText(line, W / 2, startY + i * lineHeight));
 
 为了验证效果，让Agent用工具重新生成了几篇旧文章的封面，然后和我当年手工做的原版放在一起对比，经过几轮调整模糊程度和字重之后，基本已经看不出区别了：
 
-![左边是原版，右边是工具生成的版本](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20261202012707142.png)
+![左边是原版，右边是工具生成的版本](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/44-AI_agent_blog_workflow/03.png)
 
 而且原来的封面直接用的是横幅原图的`6000×4000`分辨率，单张就有1MB多，作为首页的缩略图其实完全没必要。现在统一输出`1500×1000`、质量88的jpg，每张只有100KB左右，首页的加载速度也能快一些。现在每次新建文章，封面都会跟着自动生成：
 
@@ -141,7 +141,7 @@ npm run blog -- new --title "和AI Agent一起重构博客工作流" --category 
 解决方法也很简单，新上传的图片统一改用分支名`@main`来引用：
 
 ```
-https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/xxx.png
+https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/44-AI_agent_blog_workflow/01.png
 ```
 
 文档里对不同引用方式的缓存时间写得很清楚：
@@ -149,7 +149,43 @@ https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/xxx.png
 - 分支（`@main`）：缓存12小时。
 - 版本别名（包括`@latest`）：缓存7天。
 
-所以用`@main`的话上传完马上就能访问，修改同名文件最多也就等12个小时。另外当年第9篇里提到"已经用不了"的`purge`功能现在也正式恢复了，只需要把链接中的`cdn.jsdelivr.net`换成`purge.jsdelivr.net`请求一次就可以强制刷新缓存，工具在覆盖上传已有图片时会自动做这一步。旧文章里的`@latest`链接因为对应的图片都在旧的release里，所以全部保持不变。
+所以用`@main`的话上传完马上就能访问，修改同名文件最多也就等12个小时。另外当年第9篇里提到"已经用不了"的`purge`功能现在也正式恢复了，只需要把链接中的`cdn.jsdelivr.net`换成`purge.jsdelivr.net`请求一次就可以强制刷新缓存，工具在覆盖上传已有图片时会自动做这一步。
+
+### 4.3 整理图床：一篇文章一个文件夹
+
+Typora时代的图床其实一直很乱：所有封面都堆在`cover_img/`，所有文章里的图片都堆在`post_img/`，文件名大多是`image-20220301124556871.png`这样的时间戳，单看文件名根本不知道是哪篇文章用的，也不知道哪些图片已经没有文章在用了。
+
+这次干脆让Agent把整个`Pics`仓库重新整理了一遍，改成每篇文章一个文件夹，文件夹名和文章文件名保持一致：
+
+```
+Pics/
+├── blog_img/                   # 各分类的横幅图和logo，多篇文章共用，保持不动
+├── posts/
+│   ├── 29-Paperstudy_attention_is_all_you_need/
+│   │   ├── cover.png           # 封面
+│   │   ├── 01-RNN-unrolled.png # 按在文章中出现的顺序编号，有意义的原文件名保留为后缀
+│   │   ├── 02.webp
+│   │   └── ...
+│   └── 44-AI_agent_blog_workflow/
+├── unused/                     # 没有任何文章引用的图片
+└── legacy-map.json             # 旧路径 -> 新路径的对照表
+```
+
+整理的过程交给了工具里新加的`organize`命令：
+
+```bash
+npm run blog -- organize all --dry-run   # 先预览会怎么移动
+npm run blog -- organize all             # 移动文件、提交推送、替换文章中的链接
+```
+
+它会扫描每篇文章引用的图片，按出现顺序重新命名后用`git mv`移动到对应的文件夹，再把文章里的链接统一替换成`@main`的新地址。这里有几个值得记一下的细节：
+
+1. `git mv`并不会让仓库变大。git是按文件内容的哈希值来存储对象的，移动或重命名只是改变了目录树中的指向，图片本身的数据并不会再存一份。
+2. 旧链接不会失效。旧的release `v1.0.35`里仍然是原来的目录结构，所以别处还在用`@latest/post_img/...`的链接依然可以访问。
+3. 代码块里的链接不替换。比如上面4.2节里举例用的链接是正文内容的一部分，并不是真正要显示的图片，所以工具只处理代码块以外的部分。
+4. 一共移动了133张图片，另外有8张没有任何文章引用的图片被放进了`unused/`。以后如果在其他电脑上还有用旧路径写的草稿，再运行一次`organize`就会根据`legacy-map.json`自动修正链接。
+
+另外一个小插曲是，刚推送完的几分钟内检查链接时偶尔会遇到`403`，过一会儿再访问就恢复正常了。这是因为新路径第一次被请求时，jsDelivr的各个边缘节点需要回源到GitHub拉取文件，大量并发请求时会被暂时拒绝，等缓存建立起来之后就不会再出现了。
 
 ## 5. GitHub认证：从过期Token到浏览器登录
 
@@ -225,13 +261,13 @@ git -c http.version=HTTP/1.1 clone --depth 1 https://github.com/0Rayhlei0/Pics.g
 }
 ```
 
-写完之后执行下面的命令（或者直接和Agent说"上传第44篇的图片"），工具就会把这些本地图片按Typora时代的命名习惯（`image-年月日时分秒毫秒.png`）提交到`Pics`仓库，然后把文章里的本地路径全部替换成`@main`的CDN链接：
+写完之后执行下面的命令（或者直接和Agent说"上传第44篇的图片"），工具就会把这些本地图片按在文章中出现的顺序命名为`01.png`、`02.png`……提交到`Pics`仓库中这篇文章的文件夹里，然后把文章里的本地路径全部替换成`@main`的CDN链接：
 
 ```bash
 npm run blog -- images 44
 ```
 
-这篇文章里的三张图就是这样传上去的。另外如果想要即时上传，也可以用`vs-picgo`插件的`Ctrl+Alt+U`，它和PicGo共用同一份配置文件。
+这篇文章里的三张图就是这样传上去的。另外如果想要即时上传，也可以用`vs-picgo`插件的`Ctrl+Alt+U`，它和PicGo共用同一份配置文件，上传的图片会先放在`inbox/`文件夹里，之后再用`organize`归档到对应文章的文件夹。
 
 ## 7. 检查与发布
 

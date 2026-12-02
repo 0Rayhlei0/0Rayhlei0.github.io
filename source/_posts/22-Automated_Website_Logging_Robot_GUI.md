@@ -5,7 +5,7 @@ category: 编程算法
 description: "[第22篇]本篇记录了22篇中的报价机器人的GUI设计以及一些功能的实现方法。"
 tag: [Python, 工作学习, RPA, GUI]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/22-Automated_Website_Logging_Robot_GUI.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/22-Automated_Website_Logging_Robot_GUI/cover.jpg
 sticky: 9
 ---
 
@@ -19,7 +19,7 @@ sticky: 9
 
 首先要明确软件本身就是为了加速用户处理报价的速度，而实际业务的输入都可以在Excel模板中调整规范，因此我们的软件界面本身可以尽可能的简介易用，我最终的第一版界面就如下图所示：
 
-![软件界面](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220830204919666.png)
+![软件界面](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/22-Automated_Website_Logging_Robot_GUI/01.png)
 
 最上方两个`输入框(Entry)`用来收集登录网站要用的用户名和密码；一个开始`按钮(Button)`简洁易懂；往下第二层是选择报价的险种的`单选按钮(Radio Button)`，根据这个按钮的选项程序会切换不同报价的业务逻辑，第一版还只有私家车险的自动报价；再往下是一个巨大的`文本框(Text)`，程序在这里向用户展示必要的反馈信息；最后是展示报价进度的`进度条(Process Bar)`和`标签(Label)`。
 

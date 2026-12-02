@@ -5,7 +5,7 @@ category: 数据分析
 description: "[第14篇]本篇主要介绍使用R对数据做探索性分析(Exploratory Data Analysis)时需要掌握的一些基础知识。"
 tags: [R,工作学习]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/data.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/14-R-EDA-basics.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/14-R-EDA-basics/cover.jpg
 ---
 
 # 序言
@@ -22,7 +22,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/14-R-EDA-basi
 
 关于`read_csv()`的参数设置，如果直接以文件名读取文件而不设置任何参数的话，经常会导致如下图所示，第一列数据表头的读取错误，这时我们需要在函数中加入`fileEncoding = "UTF-8-BOM"`,因为`read_csv()`默认解码方式是使用`无BOM的UTF-8`，这样读取一些带有BOM这种文件头的文件就会被错误解码。
 
-![第一列列名读取错误](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220426214059545.png)
+![第一列列名读取错误](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/14-R-EDA-basics/01.png)
 
 另外两个我用得比较多的参数是`stringsAsFactors`和`na.strings`。`stringsAsFactors`设置为`TRUE`时R会将文件中读取的字段按`因子(factor)`处理，这样当数据中需要作为训练使用的字符串格式字段较多时不需要将他们逐一转换为因子格式。`na.strings`则被用于认定丢失值，也就是说数据中出现这个参数设置的值时这条数据会被认为`NA`。`read_csv()`的使用示例如下 ：
 
@@ -254,9 +254,9 @@ ggplot(data = df.raw, # data参数中指定使用的数据集
 
 `facet_wrap(facets = vars(sex))`或`facet_grid(rows = vars(sex), cols = vars(age))`可以分别以两种方式制作多图对比。效果如下：
 
-![facet_wrap()](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220426115942939.png)
+![facet_wrap()](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/14-R-EDA-basics/02.png)
 
-![facet_grid()](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220426115930523.png)
+![facet_grid()](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/14-R-EDA-basics/03.png)
 
 要将多图对比时也可以使用`图1 + 图2 + plot_layout()`的表达方式将多图展示，该用法需要先安装`patchwork`的包，具体参数及用法参见[该网站][11]。
 

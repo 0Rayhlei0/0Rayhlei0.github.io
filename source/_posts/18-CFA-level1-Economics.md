@@ -5,7 +5,7 @@ tags: [CFA一级,经济学, 日常学习]
 categories: 金融分析
 description: "[第18篇] 本篇将包括CFA一级考试中经济学(Economics)科目的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/18-CFA-level1-Economics.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/cover.jpg
 katex: true
 ---
 
@@ -93,7 +93,7 @@ $$
 
 将需求曲线与供给曲线画在同一张图上，两个曲线的交点就是市场均衡点。也就是会导致需求量与供给量相同的商品价格。如下图：
 
-![供给曲线与需求曲线的交点就是市场均衡点](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220620225227202.png)
+![供给曲线与需求曲线的交点就是市场均衡点](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/01.png)
 
 亚当斯密的古典经济学理论认为市场是一只看不见的手，当商品价格高于均衡价格时， 市场需求低于市场供给，会导致商品难以销售，从而导致生产厂家降价销售。当商品价格低于均衡价格时，市场需求高于市场供给，商品供不应求，会有消费者愿意高价购买商品，导致生产厂家提高商品价格。
 
@@ -101,7 +101,7 @@ $$
 
 消费者剩余(Consumer Surplus)是指消费者为购买一批商品所愿意支付的最高价值与其必须支付的价格之间的差值。同理生产者剩余(Producer Surplus)则是生产者生产一批商品可以获得的利润与其生产的最低机会成本的差值。其计算方法就是下图中的三角形面积：
 
-![消费者剩余和生产者剩余](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220620231033401.png)
+![消费者剩余和生产者剩余](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/02.png)
 
 这两个指标分别体现的是消费者和生产者在生产活动中自己感觉到获取的额外利益，是一种衡量社会福利指标。
 
@@ -238,7 +238,7 @@ $$
 
 #### 拐折的需求曲线(Kinked Demand Curve Model)
 
-![Kinked Demand Curve Model](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220719230332597.png)
+![Kinked Demand Curve Model](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/03.png)
 
 在柺折的需求曲线中，首先要决定价格拐点，模型假设市场供需关系是有效的，也即当前的市场价格既是价格拐点，而寡头市场的特点是产品同质化，当有厂商试图在这个市场中提升价格时，其他厂商不会跟进提升价格，因此该厂商的产品需求量会急剧下降，也就是说在拐折点以上的弹性较大；而相反当有厂商降低价格时其他厂商会跟进降低价格，因此此时价格的降低不会造成那么大的需求量上升，也就是说在拐折点以下的弹性较小。
 
@@ -361,7 +361,7 @@ $L_1(Y)$与$L_2(r)$总和不变，而当利率$r$下降使，投资性需求$L_2
 
 通常认为货币供给由央行控制，因此货币供给曲线为不受利率影响数量的直线，如下图：
 
-![货币需求供给曲线](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220725233559569.png)
+![货币需求供给曲线](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/04.png)
 
  当货币供过于求时，利率较均衡点高，获取资金的成本高，市场倾向于购买证券，利率降低；反之利率升高。央行可以通过调整货币供给来影响短期的市场利率。
 
@@ -415,7 +415,7 @@ AS曲线反映的是物价P与总产出Y的关系，纵坐标P，横坐标Y。 A
 
 而在`政府干预经济`的情况下，政府会采用扩张的货币和财政政策，从而促进总需求曲线的右移，市场均衡由1→2→1。
 
-![经济萧条状态的均衡](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220801232916678.png)
+![经济萧条状态的均衡](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/05.png)
 
 #### 经济过剩(Inflation)
 
@@ -425,7 +425,7 @@ AS曲线反映的是物价P与总产出Y的关系，纵坐标P，横坐标Y。 A
 
 在`政府干预经济`的情况下，政府采用紧缩的货币和财政政策，从而促进总需求曲线左移，市场均衡由1→2→1。
 
-![经济过剩状态的均衡](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220801233432788.png)
+![经济过剩状态的均衡](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/06.png)
 
 #### 经济滞胀(Stagflation)
 
@@ -435,7 +435,7 @@ AS曲线反映的是物价P与总产出Y的关系，纵坐标P，横坐标Y。 A
 
 在`政府干预经济`的情况下，政府会处于两难境地：如果政府采用紧缩政策，会使总需求曲线左移，物价水平回落，但总产出下降。如果政府采用扩张政策，会使总需求曲线右移，总产出恢复但物价水平会更增加。
 
-![经济滞胀状态的均衡](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220801234315684.png)
+![经济滞胀状态的均衡](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/07.png)
 
 #### 物价水平下降(Decrease in Input Prices)
 
@@ -463,7 +463,7 @@ $$
 
 `经济周期(Business Cycle)`是指经济活动中的波动情况，真实DGP和失业率是决定当前经济周期阶段的关键因素。经济周期的四个阶段分别是`低谷(trough)`、`扩张(expansion)`、`顶峰(peak)`、`紧缩(contraction)`。
 
-![经济周期的四个状态](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220803225711694.png)
+![经济周期的四个状态](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/18-CFA-level1-Economics/08.png)
 
 ### 经济周期指标
 

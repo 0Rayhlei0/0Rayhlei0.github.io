@@ -5,7 +5,7 @@ tags: [git, GitHub, 日常学习]
 categories: 博客维护
 description: "[第27篇] 本章为实现在多电脑端同步更新博客内容的实现方法。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/blog.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/27-Blogging_on_multiple_devices.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/27-Blogging_on_multiple_devices/cover.jpg
 ---
 
 # 前言
@@ -24,7 +24,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/27-Blogging_o
 
 操作上，我们初次创建网站的时候是将网站部署在`GitHub`仓库的`main`分支上，而这个设定是通过hexo的配置文件设置，因此我们其实可以再创建一个新的默认分支来存放网站的源文件，而同时在这个仓库中使用`hexo g -d`又可以把静态文件部署到`main`分支中。
 
-![_config.yml中设置的网站部署路径](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20230223212047386.png)
+![_config.yml中设置的网站部署路径](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/27-Blogging_on_multiple_devices/01.png)
 
 将远程仓库弄好之后，每次拿到新的设备都可以直接从这个仓库中`clone`一个新的本地仓库，而我们只需要按照之前的方法安装好hexo就可以在新设备上部署网页了。
 

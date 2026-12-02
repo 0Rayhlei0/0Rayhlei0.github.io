@@ -6,7 +6,7 @@ tags: [日常学习,Downton Abbey,英语学习]
 categories: 英语学习
 description: "[第7篇]本篇首先讲讲我平时学英语的方法，然后记录唐顿庄园第一季第一集出现的需要注意的词句等。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/english.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/7-Downton_Abbey_S01E01.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/7-Downton_Abbey_S01E01/cover.jpg
 ---
 
 # 序言
@@ -54,7 +54,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/7-Downton_Abb
 
 - `Kedgeree` is a cooked dish consisting of rice, fish and eggs.
 
-  ![Kedgeree](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220301160302387.png)
+  ![Kedgeree](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/7-Downton_Abbey_S01E01/01.png)
 
 #### dreadful
 

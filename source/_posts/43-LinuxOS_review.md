@@ -5,7 +5,7 @@ tags: [日常学习, LinuxOS]
 categories: 编程算法
 description: "[第43篇] 本章为重新复习大学LinuxOS课程的学习笔记，涵盖系统架构、Shell、常用命令与用户管理。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/cover_img/43-LinuxOS_review.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/43-LinuxOS_review/cover.jpg
 published: false
 ---
 
@@ -31,7 +31,7 @@ Linux系统的历史要从UNIX系统说起，因为现在大家所谓的Linux系
 
 用户层包括所有运行在操作系统上的应用程序和用户进程例如浏览器文本编辑器或者各种库等，用户层程序通过系统调用接口与内核进行交互，借用内核提供的服务来完成各种任务。
 
-![Unix/Linux系统架构](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20250415213550380.png)
+![Unix/Linux系统架构](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/43-LinuxOS_review/01.png)
 
 内核(Kernel)则是操作系统的核心部分，拥有对系统硬件和资源的完全控制权，负责管理和协调系统的各个部分，确保系统的稳定性、安全性、和高效运行。
 
@@ -125,7 +125,7 @@ Shell是操作系统中的一种程序，是用户用于与内核和硬件交互
 
 `系统调用(System Call)`是操作系统向用户空间程序提供的一组函数或接口，用于访问操作系统内核的功能和资源。通过System Call，应用程序可以请求操作系统完成诸如文件操作、内存管理、进程管理、网络通信等操作，从而实现对计算机系统的控制与利用。
 
-![System Call是用户层和内核层交流的交互平台](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20250513224813574.png)
+![System Call是用户层和内核层交流的交互平台](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/43-LinuxOS_review/02.png)
 
 系统调用通常被按类型分组：
 
@@ -239,7 +239,7 @@ Unix系统中有很多不同的壳程序，他们都有各自的功能和语法�
 
 查询当前shell实例的进程信息：`ps -p "$$"`
 
-![查询壳信息](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/post_img/image-20250521213911415.png)
+![查询壳信息](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/43-LinuxOS_review/03.png)
 
 在上图中注意到，我们每句命令前有一个$符号，这个符号意味着当前用户为普通用户，而super user(root)的符号是#，bash使用.profile文件来初始化环境。
 

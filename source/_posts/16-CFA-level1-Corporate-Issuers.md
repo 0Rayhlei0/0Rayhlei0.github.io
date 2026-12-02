@@ -5,7 +5,7 @@ tags: [CFA一级,公司金融, 日常学习]
 categories: 金融分析
 description: "[第16篇] 本篇将包括CFA一级考试中公司金融(Corporate Issuers)科目的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/16-CFA-level1-Corporate-Issuers.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/16-CFA-level1-Corporate-Issuers/cover.jpg
 katex: true
 ---
 
@@ -142,7 +142,7 @@ DPBP是以折现后的现金流计算收回初始投资的时间，若DPBP低于
 
 对比项目的净现值随资本融资成本变化而变化的影响，不同项目因为现金流的时间不同，他们的净现值对融资成本的变化速度有所不同，见下图：
 
-![NPV Profile](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220609212809914.png)
+![NPV Profile](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/16-CFA-level1-Corporate-Issuers/01.png)
 
 这张图的特点有：
 

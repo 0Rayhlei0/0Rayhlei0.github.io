@@ -6,7 +6,7 @@ categories: "MS Office"
 sticky: 2
 description: "[第3篇]记录最近工作中设计的一个Excel模板的设计到实现方法，工具目的是将导出的月度数据直接按产品YTD保费量排行展示。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/office.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/3-excel-tool-develop-1.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/3-excel-tool-develop-1/cover.jpg
 ---
 
 <font size=4>{% label 特别声明%}</font>
@@ -35,7 +35,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/3-excel-tool-
 
 本工具的版面既是根据上述习惯排版：
 
-![工具版面分为“数据输入区”，“数据处理区”和“数据展示区”三个部分](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/img_20220220131551.png)
+![工具版面分为“数据输入区”，“数据处理区”和“数据展示区”三个部分](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/3-excel-tool-develop-1/01.png)
 
 ## 工具设计思路
 
@@ -55,7 +55,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/3-excel-tool-
 
 以处理区中最左上角的公式为例：
 
-![=SUMIFS(OFFSET($V$30:$V$177,,E$28,,),OFFSET($U$30:$U$177,,E$28,,),$D30,OFFSET($T$30:$T$177,,E$28,,),$C30,OFFSET($S$30:$S$177,,E$28,,),$B30)/1000000](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220220151308158.png)
+![=SUMIFS(OFFSET($V$30:$V$177,,E$28,,),OFFSET($U$30:$U$177,,E$28,,),$D30,OFFSET($T$30:$T$177,,E$28,,),$C30,OFFSET($S$30:$S$177,,E$28,,),$B30)/1000000](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/3-excel-tool-develop-1/02.png)
 
 > =SUMIFS(OFFSET($V$30:$V$177,,E$28,,),OFFSET($U$30:$U$177,,E$28,,),$D30,OFFSET($T$30:$T$177,,E$28,,),$C30,OFFSET($S$30:$S$177,,E$28,,),$B30)/1000000
 
@@ -77,7 +77,7 @@ OFFSET这样的公式非常明显，是为了减轻工具制作和维护的成�
 
 我们想要将产品按当前合计保费量排名，也即将当年的新/续保费加总并排名，但我们却不能直接使用SUMIF加总，因为按照我的版面设计，如果直接全部加总排行时每个产品会有两个相同的保费，从而影响排行名次。因此我们要想办法使每个产品名后仅出现一个加总保费。好在我们的数据处理区是标准化设计，上半部分全部是当年数据且每个险种按NB-RN的顺序规律排列。因此我们可以是用公式从上至下仅仅对该元素第一次出现时进行计算。
 
-![=IF(COUNTIF($B$30:$B30,$B30)=1,SUM(OFFSET(E30:P30,,,2,)),0)](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220220152214570.png)
+![=IF(COUNTIF($B$30:$B30,$B30)=1,SUM(OFFSET(E30:P30,,,2,)),0)](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/3-excel-tool-develop-1/03.png)
 
 > =IF(COUNTIF($B$30:$B30,$B30)=1,SUM(OFFSET(E30:P30,,,2,)),0)
 
@@ -91,7 +91,7 @@ OFFSET这样的公式非常明显，是为了减轻工具制作和维护的成�
 
 我想到的办法是SMALL公式：
 
-![=SMALL($A$30:$A$103,ROW(A2)/2)](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220220153736776.png)
+![=SMALL($A$30:$A$103,ROW(A2)/2)](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/3-excel-tool-develop-1/04.png)
 
 > =SMALL($A$30:$A$103,ROW(A2)/2)
 
@@ -103,7 +103,7 @@ OFFSET这样的公式非常明显，是为了减轻工具制作和维护的成�
 
 最后的一个展示要求是将Other分类中，也即保费排名未在前八位但本年有保费收入的产品名备注出来:
 
-![=CONCAT("*The Other Products contains ",IF(($Q$30:$Q$103<>0)*($A$30:$A$103>MAX($A$6:$A$21)),LEFT($B$30:$B$103,3)&", ",""))](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics/post_img/image-20220220170737896.png)
+![=CONCAT("*The Other Products contains ",IF(($Q$30:$Q$103<>0)*($A$30:$A$103>MAX($A$6:$A$21)),LEFT($B$30:$B$103,3)&", ",""))](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/3-excel-tool-develop-1/05.png)
 
 > =CONCAT("*The Other Products contains ",IF(($Q$30:$Q$103<>0)*($A$30:$A$103>MAX($A$6:$A$21)),LEFT($B$30:$B$103,3)&", ",""))
 

@@ -5,7 +5,7 @@ category: 数据分析
 description: "[第17篇]本篇记录了我尝试使用分类模型(Classification model)对价格敏感客户分类以达成续保价格优化的项目。"
 tag: [R, 工作学习, 数据挖掘]
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/data.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/17-Price_Optimization_with_Random_Forest.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/17-Price_Optimization_with_Random_Forest/cover.jpg
 sticky: 20
 ---
 
@@ -76,7 +76,7 @@ sticky: 20
 
 总体来说由于数据都是来自于公司自己的数据库中，因此没有太多需要清洗的地方，主要值得说的就是对于缺失值的处理方法。由于公司没有特别收集家居险客户的个人资料，因此客户的性别与年龄数据都是来自于其购买其他如意外险等需要年龄性别信息的投保资料，这也导致客户信息的这一块有非常多的缺失值。下图中是我收集到的保单的性别与年龄分布，这两个信息都有多于一半的保单有信息缺失。
 
-![客户数据的缺失值，其中性别N代表“Prefer not to say”](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220610155151775.png)
+![客户数据的缺失值，其中性别N代表“Prefer not to say”](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/17-Price_Optimization_with_Random_Forest/01.png)
 
 但因为这两个特征从经验判断都是对于续保决策的预测相当有帮助的，而同时由于大量保单都有系统性缺失数据，因此我既不能舍弃掉这两个特征同时又不能直接删除或估算(Impute)缺失值。同时由于这些值是系统性缺失，所以我可以合理假设缺失值本身也带有一些信息(由于某些原因这些客户没有提供个人信息)。因此我的处理方式就是将缺失值加入水平值。代码上实现也很简单：
 
@@ -102,7 +102,7 @@ for(i in names(df.pre)){
 
 在简单对比尝试了普通的`欠采样(Undersampling)`、`过采样(Oversampling)`与`SMOTE方法`后，后发现SMOTE训练出的模型效果最能满足我们所需的较高`精确度(Precision)`。我们不需要将所有不续保的保单预测出来，但我们希望在我们预测会不续保的保单尽可能不要出错，因为每多预测错一个保单就意味着我们要多付出一份不必要的成本，不同处理方法的训练效果会在后面的模型评估中展示。数据最后处理的处理效果如下：
 
-![使用SMOTE算法得到平衡数据集](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220610161859969.png)
+![使用SMOTE算法得到平衡数据集](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/17-Price_Optimization_with_Random_Forest/02.png)
 
 代码如下，其中：
 
@@ -128,7 +128,7 @@ balanced_train <- smote(IS_LAPSED~., TrainSet, perc.under = 1.5, perc.over = 3)
 
 在我们使用R的`RandomForest包`进行随机森林模型训练的时候有两个参数会较大的影响我们的模型表现，一个是生成的决策树数量`ntree`，一个是随机选取的特征数量`mtry`。我在这里将两个参数在合理的范围内测试并使用`AUC(Area Under ROC Curve)`作为模型表现的指标选出了最优的参数分别为`ntree=300, mtry=6`。
 
-![ntree=300, mtry=6 generate the highest AUC](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220613112629364.png)
+![ntree=300, mtry=6 generate the highest AUC](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/17-Price_Optimization_with_Random_Forest/03.png)
 
 代码如下：
 
@@ -206,7 +206,7 @@ for(i in seq(200,600,100)){
 
 虽然随机森林模型本身是一个黑箱模型，但我们其实[也有办法][3]评估不同变量在预测中的`重要性(Importance)`。其基本思想就是根据移除不同的特征后模型预测准确度的变化大小来评估每个特征变量的重要性，而从下面这张图中我们除了知道客户忠诚度是准确预测其续保决策的最重要的变量之外，还知道保费变化也对客户的续保决策有较重要的影响。这也是我们可以使用这个预测模型来分类对保费变化敏感的客户并针对性调整保费变化决策以增加总体续保率的理论基础。
 
-![GWP_Raise既是保费增长率](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220613163543195.png)
+![GWP_Raise既是保费增长率](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/17-Price_Optimization_with_Random_Forest/04.png)
 
 ### 模型架构
 

@@ -5,7 +5,7 @@ tags: [工作学习, 数据挖掘]
 categories: 数据分析
 description: "[第20篇] 本篇总结我最近看的一本《数据挖掘技术应用于市场营销、销售与客户关系管理》书中对数据挖掘技术在商业市场的应用以及我的一些理解。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/data.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/20-Data-mining-application-in-CRM.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/20-Data-mining-application-in-CRM/cover.jpg
 sticky: 10
 ---
 

@@ -5,7 +5,7 @@ tags: [Database,工作学习]
 categories: 数据分析
 description: "[第10篇] 本篇以小白视角介绍了各种常用数据库的类型及各自的特性"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/data.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/10-introduction-to-different-db.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/10-introduction-to-different-db/cover.jpg
 ---
 
 # 序言
@@ -78,7 +78,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/10-introducti
 
 由于非关系型数据库目前不在我的业务范围内，我就侧重对比研究一下关系型数据库的几个代表：`Oracle`, `MySQL`, `MS SQL Server`, `PostgreSQL`和`IBM DB2`。[DB-Engines网站][3]对各大数据库的流行趋势针对其在公共网络(如搜索引擎，开放职位描述，技术论坛等)上的出现频次进行打分排名：
 
-![Oracle,MySQL,MS SQL Server, PostgreSQL,IBM DB2近年流行趋势对比](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220314010452079.png)
+![Oracle,MySQL,MS SQL Server, PostgreSQL,IBM DB2近年流行趋势对比](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/10-introduction-to-different-db/01.png)
 
 可以看到尽管有下降趋势，`Oracle`, `MySQL`和`MS SQL Server`依然有绝对的热度，而相对的`PostgreSQL`近年趋势猛升，而`IBM DB2`作为关系型数据库的开拓者，其在近年的主要客户群体仅集中在金融行业(以银行，证券，保险，基金公司等，行业代表有花旗，渣打，汇丰，摩根斯坦利以及我司等，哈哈)，因此在大众的讨论热度比其他数据库要低。
 

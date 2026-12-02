@@ -5,7 +5,7 @@ tags: [工作学习, Python, BeautifulSoup, 网页爬虫]
 categories: 编程算法
 description: "[第19篇] 本篇将介绍我最近为收集公司商业客户的公司成立时间等基本信息利用Python爬虫脚本在公开网站中收集数据的记录。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/19-A-web-scraper-for-company-info.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/19-A-web-scraper-for-company-info/cover.jpg
 sticky: 3
 ---
 
@@ -45,11 +45,11 @@ sticky: 3
 
 确定可行的方法后，就开始实际研究如何获得想要的信息，正常以公司名查询公司信息的话，应该在公司名称搜索的页面中输入公司的详细名称，然后在返回的结果中默认第一条是网站数据库中与关键词最相似的结果。点击这个搜索结果的链接就可以进到公司的实际信息页面。
 
-![搜索公司名会返回一个有排序结果的页面，其中包含相应公司的信息页链接](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220619105617437.png)
+![搜索公司名会返回一个有排序结果的页面，其中包含相应公司的信息页链接](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/19-A-web-scraper-for-company-info/01.png)
 
 在公司的信息页面中，则可以看到我们需要的成立日期等信息。我们之后要做的就是研究如何解析这一部分的html代码从而自动完成这两步操作并获取这些信息。
 
-![进入公司信息页后便可以看到我们要的信息](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220619105916222.png)
+![进入公司信息页后便可以看到我们要的信息](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/19-A-web-scraper-for-company-info/02.png)
 
 ## 编写脚本
 
@@ -61,7 +61,7 @@ sticky: 3
 
 另外，虽然我们人手查询时需要在输入框中输入查询字段并点击查询，但实质上通过地址栏我们可以看到这一步操作其实就是向网站服务器发送一条带有查询字段的搜索请求，因此我们的脚本实际并不需要做这些互动操作。
 
-![查询公司名的本质就是向网站发送一条带有查询字段的搜索请求](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220619111505511.png)
+![查询公司名的本质就是向网站发送一条带有查询字段的搜索请求](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/19-A-web-scraper-for-company-info/03.png)
 
 通过研究网站的html结构，我写出来的代码如下：
 
@@ -91,7 +91,7 @@ def get_company_link(companyname):
 
 需要补充的一点是，搜索到的链接使用的是相对引用，因此我们直接拿到`href`信息后还要把它和网站的根URL连在一起才是可以直接访问的页面链接。
 
-![这段html长这样](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220619113226433.png)
+![这段html长这样](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/19-A-web-scraper-for-company-info/04.png)
 
 ### 处理搜索名称
 
@@ -116,7 +116,7 @@ def trun_name(companyname):
 
 现在我们假设通过前两步的环节，我们已经可以通过公司名称获得他的信息页链接了。接下来我们就要从这个返回的信息页中解析并提取我们需要的信息并整理。从下面代码的结构可以看到我们需要的信息被存在一个个的`li标签`元素中，而我们需要的信息都在这个元素的子元素中，一个自然想到的方法是使用`BeautifulSoup`的`contents`属性来获得每个`li`元素的子元素内容，然后根据表头信息把其中的内容分类装进字典中保存。
 
-![每一条信息都是个li元素，每个li都有一个表头一个冒号和对应的内容](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20220619134323181.png)
+![每一条信息都是个li元素，每个li都有一个表头一个冒号和对应的内容](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/19-A-web-scraper-for-company-info/05.png)
 
 代码如下：
 

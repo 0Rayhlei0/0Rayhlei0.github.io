@@ -5,7 +5,7 @@ tags: [日常学习, 标准日本语中级]
 categories: 日语学习
 description: "[第36篇] 本章为学习标准日本语中级第七单元的笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/japanese.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/36-Japanese_Chapter_21.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/36-Japanese_Chapter_21/cover.jpg
 ---
 
 # 第25课

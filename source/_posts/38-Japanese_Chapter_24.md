@@ -5,7 +5,7 @@ tags: [日常学习, 标准日本语高级]
 categories: 日语学习
 description: "[第38篇] 本章为学习标准日本语高级第一单元的笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/japanese.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/38-Japanese_Chapter_24.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/38-Japanese_Chapter_24/cover.jpg
 ---
 
 # 第1课 食

@@ -5,7 +5,7 @@ tags: [CFA一级,股权投资, 日常学习]
 categories: 金融分析
 description: "[第23篇] 本篇将包括CFA一级考试中股权投资(Equity investment)科目的学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/CFA.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/23-CFA-level1-equity-investment.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/23-CFA-level1-equity-investment/cover.jpg
 katex: true
 ---
 

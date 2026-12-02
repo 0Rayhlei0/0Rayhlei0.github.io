@@ -5,7 +5,7 @@ tags: [日常学习, Azure, 云计算]
 categories: 数据分析
 description: "[第41篇] 本章为通过DataCamp学习的Azure平台的相关基础知识。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/data.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/41-Azure_fundamental.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/41-Azure_fundamental/cover.jpg
 ---
 
 # 序言
@@ -24,7 +24,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/41-Azure_fund
 
 1. 虚拟化(Virtualization)：云计算是在服务器中建立虚拟层，将算力分成多个虚拟服务器，每个虚拟服务器运行独立的操作系统和应用，这种方式可以使服务器算力资源得到更充分利用， 而且可以将虚拟层和物理层有效分隔开，更便于在云环境中管理或变动使用各个虚拟服务器。
 
-![传统服务器对比虚拟服务器](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240427203624638.png)
+![传统服务器对比虚拟服务器](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/41-Azure_fundamental/01.png)
 
 2. 易扩增性(Scalability)：云计算的资源分配具有较高的易扩增性，用户可以按需随时增加或者减少所需的资源，资源可以`竖向扩增(Vertical Scaling)`或`横向扩增(Horizontal Scaling)`，前者是指增加单个服务器的算力，后者则是指增加服务器的数量。
 3. 成本(Cost)：云计算相较于传统的本地部署可以节约更多成本，主要原因是第一可以按时间分配算力，以实际使用的资源计价；第二云计算不需要部署各种服务器软硬件，或者聘请专业维护人员。
@@ -57,7 +57,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/41-Azure_fund
 
 截至2023年末，市场上的主要云服务提供商的市场份额如下，其中以亚马逊的AWS，微软的Azure和谷歌的Google cloud市场份额最大，我们本章主要了解这三家提供商的特点和强项。
 
-![截至2023年末主要云服务提供商市场份额](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240428224055756.png)
+![截至2023年末主要云服务提供商市场份额](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/41-Azure_fundamental/02.png)
 
 #### AWS
 
@@ -76,11 +76,11 @@ Azure是微软的云平台，微软首先是把自己家的MS Office, Windows Se
 - 资源(Resources)：每当用户在Azure购买一个服务（譬如网站托管，虚拟机等）时，他们会收到一个被称为资源的JSON文件，其中包含了四个基本属性：type, API version, name和location，有些服务的资源还会有其他参数。这些资源被分类存放在`资源组(Resource groups)`中，用户可以将相关的资源按服务种类，应用生态，位置或部门等分类，便于管理即可。
 - Azure Resource Manager (ARM)：ARM是Azure使用统一语言集中管理资源和资源组的层，每当用户需要新建、管理、或删除一个资源时，ARM就会将用户权限与Azure ActiveDirectory对比，这是微软的一个云上身份权限管理服务系统。
 
-![ARM示意](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240429215644814.png)
+![ARM示意](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/41-Azure_fundamental/03.png)
 
 Azure资源管理的结构图如下：
 
-![Azure hierarchical structure](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240704225706630.png)
+![Azure hierarchical structure](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/41-Azure_fundamental/04.png)
 
 ## 3. Azure服务
 

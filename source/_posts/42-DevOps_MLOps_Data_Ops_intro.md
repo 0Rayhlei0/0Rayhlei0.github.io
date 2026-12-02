@@ -5,7 +5,7 @@ tags: [日常学习, DevOps, MLOps]
 categories: 编程算法
 description: "[第42篇] 本章为通过DataCamp学习的DevOps和MLOps的基本知识学习笔记。"
 top_img: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/blog_img/algorithm.jpg
-cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/42-DevOps_MLOps_Data_Ops_intro.jpg
+cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/42-DevOps_MLOps_Data_Ops_intro/cover.jpg
 ---
 
 # 序言
@@ -24,7 +24,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/cover_img/42-DevOps_MLO
 
 就像我们文初提到的，`DevOps`除了在常规的软件开发项目中协调基础IT设施与产品开发的操作以外，它的概念还能应用于数据工程或机器学习等项目中，不过由于开发产品性质和维护周期都不一样，他们使用的方法流程甚至工具也都不尽相同，也因此在数据工程中的`DevOps`被称为`DataOps`，而机器学习项目的`DevOps`则被称为`MLOps`。
 
-![DevOps vs DataOps vs MLOps](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240804202004330.png)
+![DevOps vs DataOps vs MLOps](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/42-DevOps_MLOps_Data_Ops_intro/01.png)
 
 `DataOps`主要应用在数据工程领域，用于优化数据管道的创建和维护，主要流程是`ETL(Etract, Transform, Load)`；`MLOps`则是注重机器学习模型的训练，测试，部署和维护。
 
@@ -78,7 +78,7 @@ DevOps开发周期的各个阶段都有各种专门的工具辅助开发流程�
 
 数据管道管理工具：数据管道管理工具可以用来管理Batch process或者streaming数据，主要工具有[Apache Airflow][9], [Hevo Data][10], [Prefect][11]。
 
-![DevOps周期相关工具](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240805235942120.png)
+![DevOps周期相关工具](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/42-DevOps_MLOps_Data_Ops_intro/02.png)
 
 ### 1.6 DevOps文化
 
@@ -114,7 +114,7 @@ DevOps开发周期的各个阶段都有各种专门的工具辅助开发流程�
 
 特征工程(Feature engineering)：特征工程就是把原始数据处理成具有一定预测能力的变量的过程。例如我们原始数据中有客户的消费金额和单量，这时我们可以计算出客户的平均单价(消费金额/单量)，用来衡量客户的消费能力，这时我们就创建了一个特征。当机器学习项目数量增加时，特征工程的成本可能会增加，因此将一些常用的特征储层在一个专用的`特征库(Feature store)`中可以较大增加机器学习的效率。
 
-![Feature store](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240908234242840.png)
+![Feature store](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/42-DevOps_MLOps_Data_Ops_intro/03.png)
 
 实验追踪(Experiment tracking)：在机器学习中，我们通过实验来训练并评估多个模型的表现从而选取最好的模型，而在每个实验中我们也需要测试不同的参数配置来选取最好的配置。在每次实验中我们都需要配置不同的模型，不同的参数，不同的数据版本，不同的代码甚至不同的环境，因此这些配置文件会非常巨大以至于我们需要保存每个做过的实验配置参数，这也就是所谓的实验追踪。
 
@@ -126,7 +126,7 @@ DevOps开发周期的各个阶段都有各种专门的工具辅助开发流程�
 
 模型部署架构(deployment architecture)：单一架构(Monolithic architecture)对比微服务架构(Microservices architecture)的开发成本低，但维护成本更高，因此单一架构适合一些较为简单的小项目，而相对的微服务架构则适合一些复杂且预算充足的项目。我们可以将机器学习模型部署为微服务，并让其他服务通过API调用模型输入输出来使用模型。
 
-![Monolithic architecture v.s. Microservices architecture](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240909230834990.png)
+![Monolithic architecture v.s. Microservices architecture](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/42-DevOps_MLOps_Data_Ops_intro/04.png)
 
 CI/CD pipeline：如第一单元所讲，所谓CI/CD就是持续集成和持续开发。其中`持续集成(continuous integration)`的思想是指代码改动可以持续快速高效地被集成至主体，每个改动都可以在提交并入主代码前被自动测试，以此来确保不同的开发者可以在同一代码上共同协作；`持续交付(continuous deployment)`则是自动发布CI阶段验证过的代码至生产环境。简单来讲CI是编写代码时的操作，CD则是代码编写完成后的操作。
 
@@ -140,7 +140,7 @@ CI/CD pipeline：如第一单元所讲，所谓CI/CD就是持续集成和持续�
 
 根据自动化，协作，以及监测的程度，我们可以定义MLOps的成熟度，需要了解的是MLOps的成熟度并不是越高越好，因为更高的成熟度意味着更高的复杂度和成本。第一阶段的MLOps开发和部署都是手动完成，ML和operation分开完成，没有团队协作，开发没有版本和变更记录，部署后无监测；第二阶段有自动化的开发管道，模型部署依然手动完成，模型开发完成后团队协作部署模型，会记录ML实验和特征，模型部署后有较低程度的监测；第三阶段开发和部署都可自动化完成，团队间紧密协作，开发和部署过程完整监测，自动化触发模型重训练等。
 
-![Levels of MLOps maturity](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@latest/post_img/image-20240911000146902.png)
+![Levels of MLOps maturity](https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/42-DevOps_MLOps_Data_Ops_intro/05.png)
 
 [1]: https://maven.apache.org/	"Maven"
 [2]: https://gradle.com/brand/	"Gradle"
