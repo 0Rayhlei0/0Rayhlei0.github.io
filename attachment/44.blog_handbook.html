@@ -277,6 +277,7 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/45-Docker_basics/co
     <tr><td><code>npm run blog -- organize 45 [--dry-run]</code></td><td>Move every image the post uses into <code>posts/45-…/</code> and fix its links (<code>all</code> = every post)</td></tr>
     <tr><td><code>npm run blog -- upload &lt;file&gt; [--dir inbox]</code></td><td>Upload any single file to Pics</td></tr>
     <tr><td><code>npm run blog -- check 45 --online</code></td><td>Check conventions + that every image loads (<code>all</code> = every post)</td></tr>
+    <tr><td><code>npm run blog -- token [--check]</code></td><td>Save + test the PicGo token (hidden input)</td></tr>
     <tr><td><code>npx hexo s</code></td><td>Local preview at localhost:4000</td></tr>
     <tr><td><code>npx hexo clean; npx hexo g; npx hexo d</code></td><td>Build and publish the site</td></tr>
   </table>
@@ -292,16 +293,16 @@ cover: https://cdn.jsdelivr.net/gh/0Rayhlei0/Pics@main/posts/45-Docker_basics/co
   </div>
   <div class="card">
     <h3 style="margin-top:0">🔑 PicGo token <span class="tag you">YOU · optional</span></h3>
-    <p>Needed only for <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> instant uploads.</p>
+    <p>Needed only for <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>U</kbd> instant uploads (they land in <code>inbox/</code>).</p>
     <ol>
       <li>Open <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a></li>
-      <li><b>Name</b>: <code>PicGo – Pics</code>, <b>Expiration</b>: 1 year</li>
+      <li><b>Name</b>: <code>PicGo – Pics</code> · <b>Resource owner</b>: <code>0Rayhlei0</code> · <b>Expiration</b>: 366 days</li>
       <li><b>Repository access</b> → <i>Only select repositories</i> → <code>0Rayhlei0/Pics</code></li>
-      <li><b>Permissions</b> → Repository → <b>Contents: Read and write</b></li>
+      <li><b>Permissions</b> → Repository → <b>Contents: Read and write</b> (Metadata: Read-only is added automatically). Nothing else.</li>
       <li>Generate, copy the token (<code>github_pat_…</code>)</li>
-      <li>Open <code>%USERPROFILE%\.picgo\config.json</code> and paste it as the value of <code>"token"</code>, then save</li>
+      <li>In the VS Code terminal run <code>npm run blog -- token</code>, paste (input is hidden), press Enter. It tests the token, saves it to <code>~/.picgo/config.json</code> and prints the expiry date.</li>
     </ol>
-    <div class="note warn">Never paste a token into chat or commit it. When it expires, PicGo uploads fail with 401. Repeat these steps (GitHub e-mails you a week before).</div>
+    <div class="note warn">Never paste a token into chat or commit it. When it expires, uploads fail with 401. Repeat these steps (GitHub e-mails you a week before). <code>npm run blog -- token --check</code> tests the stored one.</div>
   </div>
 </div>
 
