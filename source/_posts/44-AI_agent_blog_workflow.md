@@ -110,7 +110,7 @@ lines.forEach((line, i) => ctx.fillText(line, W / 2, startY + i * lineHeight));
 
 这里多放大的那`2%`是个小细节：高斯模糊在图片边缘取样时会混入画布外的透明像素，导致四周出现一圈暗边，稍微放大一点让边缘超出画布就可以避免。
 
-标题的自动换行也花了点心思。中文字符和英文字母宽度不一样，所以在计算长度时把一个汉字算作1个单位、英文字母和数字算作0.58个单位，超过约11个单位就按总长度平均拆成2~3行，并且保证英文单词、书名号和括号里的内容不会被拆开。如果对自动拆分不满意，也可以用`|`手动指定换行位置。
+标题的自动换行也花了点心思。中文字符和英文字母宽度不一样，所以在计算长度时把一个汉字算作1个单位、英文字母和数字算作0.58个单位，超过约11个单位就按总长度平均拆成2~3行，并且保证英文单词、书名号和括号里的内容不会被拆开。如果对自动拆分不满意，也可以用`|`手动指定换行位置（具体实现见8.3节）。
 
 ### 3.3 效果对比
 
@@ -289,6 +289,119 @@ skip_render:
   - attachment/**
 ```
 
+## 8. 代码拆解：blog.js是怎么写的
+
+前面几节讲的都是"做了什么"，这一节简单拆一下工具本身，看看Agent是怎么把这些功能组织到一起的，完整代码可以在[博客仓库的`hexo`分支][11]里找到。
+
+### 8.1 整体结构
+
+整个工具只有一个800行左右的文件，没有用任何命令行框架，从下往上大致可以分成四层：
+
+| 层 | 主要函数 | 作用 |
+| --- | --- | --- |
+| 工具函数 | `parseArgs`、`request`、`mapLimit`、`readFrontMatter` | 参数解析、HTTP请求、并发控制、读取文章头 |
+| 图床路径 | `picsRefs`、`outsideCode`、`imageName` | 找出文章引用了哪些图片、决定新文件名 |
+| 封面 | `splitLines`、`renderCover` | 标题断行和绘图 |
+| 上传 | `uploadViaGit`、`uploadViaApi`、`waitForCdn` | 两种上传方式以及确认CDN可以访问 |
+
+最上面是各个`cmdXxx`命令函数，入口的`main`只负责把命令分发出去：
+
+```javascript
+async function main() {
+  const args = parseArgs(process.argv.slice(2));   // --key value → args.key，其余放进 args._
+  switch (args._.shift()) {
+    case 'new': await cmdNew(args); break;
+    case 'cover': await cmdCover(args); break;
+    case 'images': await cmdImages(args); break;
+    case 'organize': await cmdOrganize(args); break;
+    case 'check': await cmdCheck(args); break;
+    // ...
+  }
+}
+```
+
+第三方依赖只有两个：Hexo本身就带的`hexo-front-matter`，以及画图用的`@napi-rs/canvas`。HTTP请求用的是Node自带的`https`模块，调用git用的是`child_process`。另外我的博客环境还是Node 16，所以代码里也刻意避开了`fetch`这类比较新的API。
+
+### 8.2 规范检查
+
+读取文章头直接复用了`hexo-front-matter`，也就是Hexo自己用的解析器，这样工具看到的内容和Hexo生成网页时看到的是完全一致的，前面提到的`category:`单数写法也是这样才发现的。每条规范检查的结果分为两级：`ERROR`会让命令以非0状态退出，必须修复；`WARN`只是提醒。
+
+加上`--online`时，每个图片链接都会用`HEAD`请求访问一次，只拿响应头不下载内容，毕竟有的旧封面有十几MB。请求是并发发出的，并发数由一个很短的`mapLimit`函数控制：
+
+```javascript
+async function mapLimit(items, limit, fn) {
+  const results = new Array(items.length);
+  let i = 0;
+  const worker = async () => { while (i < items.length) { const k = i++; results[k] = await fn(items[k], k); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+```
+
+原理是同时启动`limit`个worker，它们共享同一个下标`i`，各自领取下一个任务。因为JavaScript是单线程的，`i++`不会出现多线程那样的竞争问题。一开始并发数设的是8，结果在4.3节整理完图床之后，大量请求同时打到还没有缓存的新路径上，jsDelivr会随机返回`403`。最后把并发数降到2，再给每个请求加上3次重试，就稳定了。
+
+### 8.3 封面标题的断行
+
+3.2节里提到标题会自动拆行，核心是下面这个函数：
+
+```javascript
+function splitLines(text, maxUnits = 11) {
+  const total = textUnits(text);              // 汉字算1，其他字符算0.58
+  if (total <= maxUnits + 1) return [text];
+  const tokens = text.match(/《[^》]*》|\([^)]*\)|（[^）]*）|[A-Za-z0-9.+#&'_-]+|\s+|./gu);
+  const lineCount = Math.min(3, Math.ceil(total / maxUnits));
+  const target = total / lineCount;           // 每行的理想长度
+  // 逐个token往当前行里放，如果放进去之后离target更远而且超过了target，就换行
+  // ...
+}
+```
+
+几个关键点：
+
+1. `textUnits`按字符宽度加权，避免英文多的标题被误判为太长。
+2. 正则把标题切成不可再分的token：书名号、中英文括号里的内容、连续的英文单词各算一个整体，其余的字符逐个成为token，所以`《财务报表分析》`这样的内容不会被拆到两行。
+3. 先根据总长度决定行数（最多3行），再贪心地让每一行尽量接近平均长度。
+
+比如`和AI Agent一起重构博客工作流`会被拆成`和AI Agent一起`和`重构博客工作流`，而`CFA一级《财务报表分析》学习笔记`则会拆成`CFA一级《财务报表分析》`和`学习笔记`，宁可两行长短不一，也不拆开书名号。断行之后`renderCover`还会用`ctx.measureText`量一下最长的一行，超过画布宽度的84%就每次把字号缩小4px，直到放得下为止。
+
+### 8.4 两条上传通道
+
+上传统一由`uploadFiles`负责，本地有`Pics`仓库的克隆就走git，没有的话才用Token调用API：
+
+- **git通道**：用`spawnSync`直接执行git命令，依次`pull --rebase`、复制文件、`add`、`commit`、`push`，登录交给Git Credential Manager处理。命令参数是以数组形式传给git的，不经过shell，所以`Personal Blogs`这样带空格的路径也不需要额外处理引号。
+- **API通道**：调用GitHub的[Contents API][13]，先`GET`一次看文件是否已经存在（覆盖已有文件时需要带上它的`sha`），再把文件内容转成Base64后`PUT`上去。
+
+上传完成之后，`waitForCdn`会每隔5秒访问一次CDN链接，最多8次，确认可以访问了才算成功。如果是覆盖已有的图片，还会先请求一次`purge.jsdelivr.net`刷新缓存。
+
+### 8.5 只改代码块之外的链接
+
+整理图床时最需要小心的就是替换链接。像4.2节的例子那样，写在代码块里的链接是文章内容的一部分，不能被替换掉，所以有了这个函数：
+
+```javascript
+function outsideCode(raw, fn) {
+  const re = /^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*\r?$|`[^`\n]*`/gm;
+  let out = '', last = 0, m;
+  while ((m = re.exec(raw))) {
+    out += fn(raw.slice(last, m.index)) + m[0];   // 代码之间的文字交给fn处理，代码原样保留
+    last = m.index + m[0].length;
+  }
+  return out + fn(raw.slice(last));
+}
+```
+
+正则有两个分支：第一个匹配围栏代码块，开头的```` ``` ````或`~~~`被捕获成`\1`，结尾必须用同样的符号闭合；`m`标志让`^`和`$`可以匹配每一行的开头结尾。第二个分支匹配行内代码。找出的代码片段原样保留，代码之间的文字才交给`fn`处理。找出文章引用了哪些图片的`picsRefs`和`organize`替换链接都是建立在这个函数之上的。
+
+新文件名由`imageName`决定：两位数的序号，加上原文件名中有意义的部分作为后缀。像`image-20220301124556871`这种时间戳、`v2-bb14e7...`这种哈希值和`eAKQu`这种看不出含义的名字会被去掉，`RNN-unrolled`这种则会保留下来。每次移动文件的同时会把"旧路径→新路径"记录到`legacy-map.json`里，所以同一篇文章就算重复运行`organize`，第二次也只会更新链接，不会再移动一遍文件。
+
+### 8.6 不经过聊天窗口的Token
+
+最后是PicGo的Token。Token是密钥，不应该出现在和Agent的聊天记录里，所以工具提供了一个`token`命令让我自己在终端里粘贴，涉及两个小技巧：
+
+1. **隐藏输入**：`promptHidden`通过[`process.stdin.setRawMode(true)`][12]把终端切换成原始模式，此时终端不会回显输入的字符，回车、退格和`Ctrl+C`都要自己处理，最后只打印几个`*`作为确认。
+2. **不留痕迹地验证写权限**：先请求一次仓库信息，返回`401`说明Token无效，返回`404`说明没有授权访问`Pics`。然后调用[Git Blobs API][14]创建一个blob对象，能创建成功就说明有写权限。这个blob没有被任何提交引用，所以仓库里的文件不会有任何变化，之后会被GitHub自动清理掉。另外GitHub的响应头`github-authentication-token-expiration`里还带着Token的到期时间，顺便打印出来。
+
+只有两步验证都通过了，Token才会被写进`~/.picgo/config.json`。
+
 # 最后
 
 整个搭建过程下来，最大的感受是Agent非常适合处理这种"规则明确但很繁琐"的工作，而且在这个过程中我也顺便补上了不少知识，比如jsDelivr的`@latest`到底指向哪里、GitHub现在推荐的认证方式、VS Code的粘贴图片设置等等，这些都是以前遇到问题时随便找个能用的办法绕过去、没有真正弄明白的东西。
@@ -307,3 +420,7 @@ skip_render:
 [8]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens	"Managing your personal access tokens"
 [9]: https://github.com/git-ecosystem/git-credential-manager	"Git Credential Manager"
 [10]: https://code.visualstudio.com/docs/languages/markdown	"Markdown and Visual Studio Code"
+[11]: https://github.com/0Rayhlei0/0Rayhlei0.github.io/blob/hexo/tools/blog.js	"tools/blog.js"
+[12]: https://nodejs.org/api/tty.html#readstreamsetrawmodemode	"Node.js readStream.setRawMode"
+[13]: https://docs.github.com/en/rest/repos/contents	"GitHub REST API: Repository contents"
+[14]: https://docs.github.com/en/rest/git/blobs	"GitHub REST API: Git blobs"
